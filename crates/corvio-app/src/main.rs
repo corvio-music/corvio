@@ -3,6 +3,7 @@
 
 mod app;
 mod controls;
+mod film;
 mod fonts;
 mod hud;
 #[cfg(windows)]
@@ -19,6 +20,7 @@ mod playing;
 mod practice;
 mod scene;
 mod settings;
+mod shape;
 mod shared;
 mod snap;
 mod theme;
