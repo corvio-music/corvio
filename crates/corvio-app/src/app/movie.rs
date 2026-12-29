@@ -176,7 +176,7 @@ impl Scene {
     fn ink(&self, i: usize) -> Color32 {
         let t = th();
         let who = self.cast.iter().position(|c| *c == self.lines[i].who);
-        [t.song, t.throat, t.crow][who.unwrap_or(0) % 3]
+        [t.song, super::shell::learn_colour(), t.throat][who.unwrap_or(0) % 3]
     }
 }
 
@@ -454,8 +454,14 @@ impl App {
             side.min.x = side.right() - super::together::WIDE;
             let mut own = ui.new_child(egui::UiBuilder::new().max_rect(side));
             self.room_panel(&mut own);
-            ui.set_max_width(ui.available_width() - side.width() - 14.0);
         }
+        // Its own part of the page: beside the row above, `ui` cannot get
+        // narrower any more.
+        let mut left = ui.available_rect_before_wrap();
+        if self.together.shown {
+            left.max.x -= super::together::WIDE + 14.0;
+        }
+        let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(left));
         if self.movie.scene.is_some() {
             self.film_stage(ui);
         } else {
