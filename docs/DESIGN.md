@@ -264,7 +264,13 @@ What the first users said on 26 December 2026: the front page is dull, Player ha
 | Learn | One line at a time | The track of words or notes |
 | Warm-up | Before singing | A routine to follow |
 
-Leaving a screen loses nothing: one button goes back to the same second. The window can shrink to a bar 46 high.
+| Dub (menu) | Fun | The film, or your own words to a song |
+
+Leaving a screen loses nothing: one button goes back to the same second.
+
+**The small window** is one of two, chosen in Settings or on itself. *Disc*: the record alone, round, with the song as a line around it; click the cover in the middle to pause, turn the grooves to move, wheel for the volume. *Dash*: like the display in a car, a bar whose middle rises; the song stands there, controls at the sides, and the raised edge shows how far the song is. Windows cuts a window only by whole pixels, so a thin rim in a second window covers the ragged edge (`shape.rs`).
+
+**The front page** is one scene, not a list of parts: the last song large on a ledge of dark metal, its colours falling on the wall beside it, Crovious on the same ledge, the other songs small behind him, then the wall of covers. No wood, no frames.
 
 Ideas came from the foobar2000 skin Eole and from Winamp; no files or pictures were taken from either.
 
@@ -284,8 +290,17 @@ The tempo, the starting note and how far each exercise climbs are Corvio's own c
 
 Nothing goes above the highest note of the singer's range, and rounds that would are left out.
 
+### Dubbing a film
+
+Asked for by the owner, after [The Choicer Voicer](https://yeahmaybe.itch.io/the-choicer-voicer), a game streamers play: hear a line of a scene, say it, get judged, keep a film of it. Nothing of it was copied; Corvio's scenes come from *Tears of Steel* (CC BY 3.0), and any film with subtitles beside it can be opened.
+
+- **The film is the screen.** Everything else is three rows below it: what is said, the lines along the scene, the keys.
+- **Judged by three things** (`practice/scene.rs`): *Timing*, whether speech and pauses fall together; *Force*, whether it is louder and softer at the same moments; *Tone*, whether the voice rises and falls the same way, whatever its height. The letters S to D come from their mean. These limits were set with made-up voices and the scenes' own actors, not with players yet.
+- **Its own voice goes** while you speak: what is in the middle of the stereo sound is taken out, the rest is turned down. The music of a scene gets thinner there. Real separation comes with the splitter after 1.0.
+- **Together**: one hosts, the others join with a code, over the internet and without a server or an account of ours ([iroh](https://github.com/n0-computer/iroh); what can't connect directly goes encrypted through its makers' public relays). Voices are sent, films are not: everyone needs the same file, and the built-in ones are the same everywhere. Others in a room can see your internet address; the panel says so. What arrives is checked (`core/room.rs`), a guest can't speak for another, and only the host starts a dub for all.
+
 ### Real parts, not drawn ones
-Knobs, faders, the record player and the shelf used to be shapes with gradients, and looked it. Now they are models rendered in Blender with a photographed studio as light, in grey; the app lays the theme's colour over them. A knob is 46 pictures, one for each position, seen from a low seat. Rules: one light for all, from above and a little to the left; one meaning for each part (bright metal is only the volume); text and symbols are never in a picture.
+Knobs, faders and the record player used to be shapes with gradients, and looked it. Now they are models rendered in Blender with a photographed studio as light, in grey; the app lays the theme's colour over them. A knob is 46 pictures, one for each position, seen from a low seat. Rules: one light for all, from above and a little to the left; one meaning for each part (bright metal is only the volume); text and symbols are never in a picture.
 
 Keys, bars and displays were pictures too for a few hours, and that was wrong: a stretched picture is rough at 150% scaling, and metal did not suit the matt panels. They are drawn again (`hud::block`), as one material: the panel's, with a soft shadow, light from above and one line a pixel wide. Knobs are pictures made smaller to the exact pixels of the screen. Look at screens with `CORVIO_SCALE=1.5`.
 

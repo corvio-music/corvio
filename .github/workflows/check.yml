@@ -32,6 +32,8 @@ jobs:
       # Before the next step, so that this shows that Corvio starts without it.
       - name: Test the core
         run: cargo test --locked -p corvio-core
+      - name: Two computers meet over the internet
+        run: cargo test --locked -p corvio-net -- --include-ignored
       - name: Start without Media Foundation
         run: cargo test --locked -p corvio-app settings
       - name: Media Foundation, which servers come without
@@ -59,11 +61,15 @@ jobs:
       - name: Screens
         env:
           CORVIO_SCALE: "1.5"
+          # What it says is the line itself, so that there is something to judge.
+          CORVIO_TEST_MIC: crates/corvio-app/assets/scenes/On the bridge.mp4
         run: |
           # Made-up albums for the pictures.
           git fetch -q --depth 1 origin pictures && git worktree add -q ../pictures FETCH_HEAD
           P=$(cd ../pictures && pwd -W)
+          export CORVIO_TEST_MIC="$PWD/$CORVIO_TEST_MIC"
           while IFS= read -r steps; do
+            steps=${steps%$'\r'}
             [ -z "$steps" ] && continue
             CORVIO_STEPS="${steps//PICTURES/$P}" timeout 240 cargo test --locked -q -p corvio-app look::look -- --exact --ignored --nocapture 2>&1 | grep -A2 -E "MISSING|panicked|result" || true
           done < tools/look.txt

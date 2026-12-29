@@ -23,9 +23,9 @@ Windows will probably say the publisher is unknown, because I haven't paid for a
 - **Slow a line to half speed** without the voice going deep, or move the song up to six semitones either way.
 - **Turn the singer down.** This works best when the voice is in the middle of the mix.
 - **Lyrics** from the file, a `.lrc` beside it, or [LRCLIB](https://lrclib.net). Most only time whole lines, so Corvio finds each word itself: [how](docs/WORD_TIMING.md).
-- **A proper music player:** a wall of covers, a record that turns, an equaliser, playlists, a small bar for the corner of the screen, and six themes you can change.
+- **A proper music player:** a wall of covers, a record that turns, an equaliser, playlists, a small window for the corner of the screen (a record or a car display), and six themes you can change.
 - **Warm-ups** with scales, and a harmony to sing above or below the tune.
-- **The dub game:** write your own words to a few lines, then sing them.
+- **Dub:** hear a line of a film, say it, see how close you came, and save the scene with your voice. Alone, or in a room with others over the internet. Or write your own words to a song and sing them.
 
 [Everything it does, and how each part works](docs/FEATURES.md)
 
@@ -41,7 +41,7 @@ The same screen in Black, Dusk, End credits and Tokyo night:
 
 ![Black, Dusk, End credits and Tokyo night](docs/themes.jpg)
 
-The pictures show the newest code. The download is a few days older, so the dub game, the new small bar and the bigger Learn button come with the next release. It looked very different a week ago: [how it grew](docs/history/README.md).
+The pictures show the newest code. The download is a few days older, so Dub, the small windows, the DJ board and the new front page come with the next release. It looked very different a week ago: [how it grew](docs/history/README.md).
 
 ## Your music stays with you
 

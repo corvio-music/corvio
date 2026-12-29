@@ -194,9 +194,19 @@ Asked for on 26 December 2026 after using the deck.
 ### 6c.4 People
 - [x] Profiles on this computer: round pictures, own settings, pinned albums and songs, own progress; nothing is sent anywhere
 - [x] Delete a profile, after asking; never the one in use
-### 6c.5 Dub game
+### 6c.5 Dub
 - [x] A few lines, a word to use in each and 90 seconds: write, sing, get points, hear it. Opened from the menu only
-- [ ] After the owner has played it: whether time, points and given words are right
+- [x] Films: hear a line, say it, get judged, watch the scene, save it as MP4. Three scenes built in, any film with subtitles can be opened
+- [x] Together over the internet: host, join with a code, hear the others' dubs, give stars, one dub from all voices
+- [ ] After the owner has played it: whether time, points, given words and the letters S to D are right
+- [ ] Two real people in a room, on two home connections
+### 6c.6 Third look (30 December 2026)
+- [x] Learn, Library and Player in place of six names; Words is one page; quiet names, no violet blocks
+- [x] Turning the record is heard
+- [x] Player: a larger record and one board: pads, loop, filter, echo
+- [x] Front page as one scene; the wooden shelf went
+- [x] Two small windows to choose from: Disc and Dash
+- [x] Tests and pictures run on GitHub, so that nothing pops up here
 
 ## Phase 7: Learn your part, play together ([docs/BAND.md](docs/BAND.md), design 8, R9)
 

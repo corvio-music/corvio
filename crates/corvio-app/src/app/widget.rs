@@ -357,7 +357,7 @@ impl App {
         wall::one_line(&p, at, inner.width(), line, 12.0, ink);
 
         // The song along the upper edge.
-        let way: Vec<_> = ridge(6.0).into_iter().map(|q| q + zero).collect();
+        let way: Vec<_> = ridge(8.0).into_iter().map(|q| q + zero).collect();
         let done = (pos / duration).clamp(0.0, 1.0) as f32;
         p.line(way.clone(), Stroke::new(3.0, t.well));
         let lit = part(&way, done);
