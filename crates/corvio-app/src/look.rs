@@ -66,8 +66,31 @@ fn clear_old() {
     }
 }
 
+/// The list of sound devices is one for the whole program, and gone once no
+/// thread uses COM. A window keeps it; between tests there is none, and the
+/// next one to ask for devices crashed.
+fn keep_com() {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+                let _ = tx.send(());
+                loop {
+                    std::thread::park();
+                }
+            });
+            let _ = rx.recv();
+        });
+    }
+}
+
 impl Look<'_> {
     pub fn new() -> Self {
+        keep_com();
         // A silent engine and a microphone that hears nothing.
         if std::env::var_os("CORVIO_TEST_MIC").is_none() {
             std::env::set_var("CORVIO_TEST_MIC", "none");
