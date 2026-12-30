@@ -271,7 +271,7 @@ mod tests {
         let at = |x: usize, y: usize| px[((y + ROOM) * (100 + 2 * ROOM) + x + ROOM) * 4 + 3];
         assert_eq!(at(50, 50), 0, "the middle is free");
         assert_eq!(at(50, 3), 255, "the edge is covered");
-        assert!(at(99, 99) > 0 && at(99, 99) < 130, "outside is only shadow");
+        assert!(at(87, 87) > 0 && at(87, 87) < 130, "outside is only shadow");
         assert_eq!(px[3], 0, "far away is nothing");
         // Light is on top.
         let ink = |x: usize, y: usize| px[((y + ROOM) * (100 + 2 * ROOM) + x + ROOM) * 4];

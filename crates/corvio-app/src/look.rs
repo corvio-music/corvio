@@ -630,7 +630,7 @@ fn the_queue_plays_on_by_itself() {
     look.click("Player");
     look.app.state().app().open_list(files, 0, true);
     until(&mut look, "first", &|l| {
-        l.shows("Song 0") && l.shows("Pause")
+        now(l) == Some(0) && l.shows("Pause")
     });
     // The broken file is left out, and the rest follow without a hand.
     until(&mut look, "third", &|l| {
