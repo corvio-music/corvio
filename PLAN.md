@@ -20,7 +20,7 @@ Phases run one after another. A phase is finished when its check passes. Design 
 - [x] Drawn symbols for playback
 ### 1.3 Words and crow
 - [x] Remove descriptions, slogans and encouragement everywhere
-- [x] Rename the crow Crovious; remove him from all screens but the start
+- [x] Rename the crow Corvino; remove him from all screens but the start
 - [x] Start screen: his face top right with a text box that stays closed once closed
 - [x] Record logo as window, taskbar and file icon
 - [x] A setting to remove him
@@ -33,7 +33,7 @@ Phases run one after another. A phase is finished when its check passes. Design 
 - [x] Start screen, playback, singing, lyrics, library, frame rates
 - [x] Themes as text files that can be shared
 - [x] Dusk rebuilt as the simple, playful theme
-- [x] Crovious coloured by every theme
+- [x] Corvino coloured by every theme
 - [x] Picture themes: End credits, Tokyo night, or the user's own picture
 - [x] Scenes that move behind the notes with the song
 - [x] Feedback forms on GitHub, opened from the app
@@ -143,7 +143,7 @@ Asked for on 26 December 2026 after trying the build. An 80s hi-fi console with 
 ### 6b.2 Library as the front page
 - [x] A wall of covers in different sizes, in sections, with a colour for each artist
 - [x] Filters at the right
-- [x] Crovious has a place among the covers
+- [x] Corvino has a place among the covers
 ### 6b.3 Player
 - [x] A deck: a record to turn by hand, display, equaliser, cue points and loop with names, tempo, key and volume in reach
 - [x] A Learn button at the bottom right in a contrasting colour
@@ -173,7 +173,7 @@ Asked for on 26 December 2026 after using the deck.
 - [x] Bottom panel: modern hardware, slimmer, with larger Library, Karaoke and Learn in the bar at the top
 - [x] A volume control like no other in the app
 - [x] The small bar, and a quieter way to it and back
-- [x] Front page: calmer, the same character; Crovious has a place of his own
+- [x] Front page: calmer, the same character; Corvino has a place of his own
 - [x] Player: a record with real grooves, edge and light; a little more control
 - [x] Theme choices that are pictures of the app, not drawings; nothing looks generated
 - [x] Settings: every section and control gone over
@@ -183,7 +183,7 @@ Asked for on 26 December 2026 after using the deck.
 - [x] The whole record turns, not only its label
 - [x] Learn opens on singing; Recall is a side exercise
 - [x] Build up: a loop or line gets faster each time round; the album beside the queue
-### 6c.3 Crovious, a bandmate (design 3)
+### 6c.3 Corvino, a bandmate (design 3)
 - [x] With the front page: his shelf, a record he picks, and his nest with missed lines to practise
 - [x] Best recordings in the nest too
 - [x] A short sample of his caw in tune, for the owner to judge: he sings smoothly (`soft`), with a caw in between
@@ -289,8 +289,8 @@ Soon after 7.5, decided on 27 December 2026.
 ### 7.7 Learn first
 - [x] Learn is first in the top bar and the only coloured key there; the largest key in the Player; beside the last song on the front page
 
-## Later: Crovious moving
-- [x] His parts, drawn by the owner: `art/crovious`, with joints in `rig.json`
+## Later: Corvino moving
+- [x] His parts, drawn by the owner: `art/corvino`, with joints in `rig.json`
 - [ ] Joints, poses and swaps for the parts
 
 ## Phase 8: Refactor and interface check (last)
