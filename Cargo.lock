@@ -1068,7 +1068,7 @@ dependencies = [
 
 [[package]]
 name = "corvio"
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 dependencies = [
  "corvio-app",
  "winresource",
@@ -1076,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "corvio-app"
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 dependencies = [
  "anyhow",
  "corvio-clean",
@@ -1096,7 +1096,7 @@ dependencies = [
 
 [[package]]
 name = "corvio-clean"
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 dependencies = [
  "anyhow",
  "corvio-core",
@@ -1108,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "corvio-core"
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 dependencies = [
  "anyhow",
  "cpal",
@@ -1126,7 +1126,7 @@ dependencies = [
 
 [[package]]
 name = "corvio-net"
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 dependencies = [
  "anyhow",
  "iroh",

@@ -11,6 +11,8 @@ What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](..
 - **Corvio Studio** is a page with a plan, no program.
 - **Taken out here:** the decks, their sound, effects, keys and controllers, about 6,200 lines, and one library (midir). `run()` has no choice of program any more.
 - **Shared library:** both programs still use the same file of songs and settings. If Corvio changes that file one day, Corvio DJ has to follow.
+- **Checked:** all 237 tests of Corvio pass without the decks, and the compiler has nothing to warn about. The 5 tests of Corvio Band pass in its own repository. No live sound was tried.
+- **Version 0.2.0-alpha.1:** the next release holds everything since 27 December.
 
 ## 30 December 2026
 

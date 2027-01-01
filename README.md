@@ -6,7 +6,7 @@ Learn to sing the songs you already own. Play one, sing over it, watch your pitc
 
 ![The front page: the last song on a ledge with Crovious the crow, above a wall of covers](docs/front.webp)
 
-It's a Windows program for your own audio files. It works offline and needs no AI. **This is the first release**, and it's still early, so expect rough edges.
+It's a Windows program for your own audio files. It works offline and needs no AI. **This is an early alpha**, so expect rough edges.
 
 ## Get it
 
@@ -45,7 +45,7 @@ The front page in Black, Walnut, Silver, Dusk, End credits and Tokyo night:
 
 ![The front page in all six themes](docs/themes.jpg)
 
-The pictures show the newest code, except the two of Karaoke, whose top bar has changed since. The download is a few days older, so Dub, the small windows and the new front page come with the next release. It looked very different a week ago: [how it grew](docs/history/README.md).
+The pictures show the newest code, except the two of Karaoke, whose top bar has changed since. It looked very different a week ago: [how it grew](docs/history/README.md).
 
 ## Your music stays with you
 

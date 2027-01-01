@@ -3,7 +3,7 @@ resolver = "2"
 members = ["apps/corvio", "crates/corvio-clean", "crates/corvio-core", "crates/corvio-net", "crates/corvio-app"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 edition = "2021"
 license = "MIT"
 
