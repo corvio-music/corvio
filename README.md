@@ -47,6 +47,8 @@ The front page in Black, Walnut, Silver, Dusk, End credits and Tokyo night:
 
 The pictures show the newest code, except the two of Karaoke, whose top bar has changed since. It looked very different a week ago: [how it grew](docs/history/README.md).
 
+How all of it works, with models to play with and exercises: open `docs/learn/index.html` in a browser.
+
 ## Your music stays with you
 
 Songs, recordings and scores never leave your computer, with one exception: in a Dub room, the voices you choose to show go to the people in it, encrypted, and they can see your internet address. If a song has no lyrics, Corvio sends its title, artist, album and length to LRCLIB to look for them. You can turn that off in Settings > Lyrics.

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inside Corvio</title>
+<meta name="claude:search" content="An interactive course on how Corvio, a Windows music and singing app written in Rust, works inside. Each chapter has an explanation, a working model of one algorithm to play with, exercises with checked answers and a task in the code. Covers pitch tracking, time stretching, voice removal, word timing, scoring, tempo, keys, spaced repetition and the audio thread. Black with cream exercise bands.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0b0b0c;--panel:#19191b;--line:#37373b;--ink:#ece3dc;--soft:#aeaab0;--lav:#a89dd6;--song:#ffaa3c;--you:#4fd1b5;--bad:#ff8a75}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:118%;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px;margin-bottom:10px}
+p,ul,ol{margin:0 0 1em;max-width:66ch}a{color:inherit;text-underline-offset:3px}li{margin-bottom:.35em}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace;font-size:.84em}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0 0 1em;padding:14px 16px;background:var(--panel);border-radius:3px;line-height:1.5}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,60px);align-items:start}
+section>h2{margin-bottom:22px!important}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--soft);padding:13px 10px;font-size:15px}nav a:hover,nav a.now{color:var(--ink)}nav a.done::after{content:" ✓";color:var(--you)}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px}
+.demo canvas{display:block;width:100%;height:230px;background:#050506;border-radius:2px;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+button,input[type=number]{font:600 16px Archivo,sans-serif;min-height:44px;border-radius:3px;border:1px solid #55555b;background:#2a2a2d;color:var(--ink);padding:8px 16px}
+button{cursor:pointer}button:hover{background:#3a3a3e}button:active{transform:translateY(1px)}button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+label.s{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:15px;min-height:44px}
+label.s output{text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--lav);height:28px}
+label.c{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}label.c input{width:20px;height:20px;accent-color:var(--lav)}
+.out{margin:14px 0 0;font-size:16px;min-height:3.2em}.out b{font-variant-numeric:tabular-nums}
+.song{color:var(--song)}.you{color:var(--you)}
+.ex{background:var(--ink);color:#141414}.ex a{color:inherit}.ex code{background:#d9cec5;padding:1px 4px;border-radius:2px}
+.ex .qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 48px;margin-top:20px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:10px}
+.ex button{display:block;width:100%;text-align:left;background:transparent;color:#141414;border-color:#8b817a;font-weight:500;margin-bottom:8px}.ex button:hover{background:#ddd2c9}
+.ex button.right{background:#0f5f50;border-color:#0f5f50;color:#fff}.ex button.wrong{background:#8d2b1b;border-color:#8d2b1b;color:#fff}
+.ex .num{display:flex;gap:8px}.ex .num input{background:#fff;color:#111;width:9em;border-color:#8b817a}.ex .num button{width:auto;margin:0}
+.why{margin:8px 0 0;font-size:16px}
+.task{border-top:1px solid #8b817a;margin-top:32px!important;padding-top:20px}.task pre{background:#141414;color:var(--ink)}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:12px 0;font-weight:600}details:last-child{border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;list-style:none;padding:0;max-width:none;margin:0 0 2px}.flow li{background:var(--panel);padding:14px 16px;margin:0;border-top:3px solid var(--song)}.flow.b li{border-color:var(--you)}.flow b{display:block}.flow span{color:var(--soft);font-size:15px;line-height:1.4;display:block}
+#mem{display:flex;gap:6px;align-items:flex-end;height:150px;overflow-x:auto}#mem i{flex:0 0 46px;background:var(--lav);color:#111;font:600 13px/1.2 Archivo;text-align:center;padding-top:4px;border-radius:2px 2px 0 0;min-height:22px}
+#grid{display:grid;gap:2px}#grid button{min-height:40px;padding:0;border:0;border-radius:0;font-size:13px}#grid span{font-size:14px;align-self:center}
+#piano{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#piano button{padding:8px 0}
+footer{color:var(--soft);font-size:15px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}label.s{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.6em}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+
+<section class="band" id="top"><div class="two" style="align-items:center">
+<div><h1>Inside Corvio</h1>
+<p style="margin-top:18px">Corvio turns sound into numbers, finds the tune and the words in them, and compares them with your voice. This page explains every part well enough to defend it in an interview or to build it again.</p>
+<p>Start here: draw a <span class="you">voice</span> over the <span class="song">song</span>. The score comes from the same steps the program uses. Draw it a whole octave too low, or a bit late, and watch what happens.</p>
+<p id="total" style="color:var(--soft)"></p></div>
+<div class="demo"><canvas id="lane" style="height:290px" aria-label="Draw a voice over the melody of a song"></canvas>
+<div class="row"><button id="l-low">An octave low</button><button id="l-late">Late</button><button id="l-flat">Two notes off</button><button id="l-hum">One long hum</button><button id="l-play">Listen</button></div>
+<p class="out" id="l-out" aria-live="polite"></p></div></div></section>
+
+<nav id="nav" class="scroll" aria-label="Chapters"></nav>
+
+<section class="band" id="map" data-t="The map"><h2>One song, from file to score</h2>
+<ol class="flow"><li><b>File</b><span>MP3, FLAC, WAV: decoded into plain numbers</span></li><li><b>Fingerprint</b><span>Recognises the song by sound, so your progress follows it</span></li><li><b>Guide</b><span>The middle of the stereo picture, where singers usually are</span></li><li><b>Words and notes</b><span>When each word starts; which note it is on</span></li><li><b>Audio thread</b><span>Slows down, removes the voice, plays</span></li></ol>
+<ol class="flow b"><li><b>Microphone</b><span>Your voice, as numbers</span></li><li><b>Voice or noise?</b><span>Louder than the room by 12 dB</span></li><li><b>Pitch</b><span>100 times a second</span></li><li><b>Score</b><span>Your curve laid over the song's</span></li><li><b>Memory</b><span>When to sing this line again</span></li></ol>
+<div class="two" style="margin-top:36px"><div><h3>Four crates</h3>
+<p>A crate is a Rust package. The split is the most important decision in the project: <b>the part that thinks knows nothing about windows, devices or networks.</b> That is why it can be tested in seconds without a microphone.</p>
+<div class="scroll"><table><tr><th>Crate</th><th>Lines</th><th>Job</th></tr>
+<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-core">corvio-core</a></td><td>19,100</td><td>Sound, words, scores, library</td></tr>
+<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-app">corvio-app</a></td><td>28,900</td><td>Everything you see</td></tr>
+<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-clean">corvio-clean</a></td><td>650</td><td>Optional AI voice removal</td></tr>
+<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-net">corvio-net</a></td><td>260</td><td>Rooms over the internet</td></tr></table></div></div>
+<div><h3>How to study this</h3><ol><li>One chapter a day. Read it, then break the model on purpose.</li><li>Do the exercises without scrolling up. Wrong answers explain themselves.</li><li>Do the task in the real code. It takes ten to thirty minutes, and this is where understanding comes from.</li><li>Close the page and explain the chapter aloud in one minute. If you get stuck, that is the part to read again.</li></ol><p>Your answers are remembered in this browser.</p></div></div></section>
+<div class="ex band" data-q="map"></div>
+
+<section class="band" id="rust" data-t="Rust"><h2>Enough Rust to read the code</h2><div class="two"><div>
+<p><b>Ownership.</b> Every value has one owner. When the owner goes away, the memory is freed, at a moment you can see in the code. There is no garbage collector that could stop the music.</p>
+<p><b>Borrowing.</b> <code>&x</code> lets others read, <code>&mut x</code> lets exactly one change. Never both at once. The compiler checks it, so two threads can't scribble over the same song.</p>
+<p><b><code>Option</code> and <code>Result</code>.</b> There is no null. A frame without a voice is <code>None</code>; a file that can't be read is <code>Err</code>. You can't forget to look, because the program would not compile.</p>
+<p><b><code>Arc</code>.</b> A shared value with a counter of owners. A song of four minutes is about 85 MB as numbers; both threads hold an <code>Arc</code> to the same one rather than copy it.</p>
+<p><b><code>enum</code> and <code>match</code>.</b> A value that is one of several things, and code that must handle each. The learning session is built out of these.</p></div>
+<div><h3>Read this line by line</h3><pre>pub fn semitones(&self) -> Vec&lt;Option&lt;f32>> {
+    self.f0
+        .iter()
+        .map(|f| f.map(hz_to_midi))
+        .collect()
+}</pre><p>From <code>dsp/yin.rs</code>. It borrows itself (<code>&self</code>), walks over the pitches, and turns each into a note number. The outer <code>map</code> goes over the list. The inner one goes into the <code>Option</code>: a moment without a voice stays <code>None</code>. <code>collect</code> makes a new list.</p>
+<pre>let Some(f) = pitch else { return };</pre><p>“Take the value out, or leave.” You'll meet it everywhere.</p></div></div></section>
+<div class="ex band" data-q="rust"></div>
+
+<section class="band" id="thread" data-t="Audio thread"><h2>The audio thread must never wait</h2><div class="two"><div>
+<p>Sound is a list of numbers: how far the speaker should be pushed, 44,100 or 48,000 times a second, for each ear. The sound card asks for them in small blocks. If a block is late, you hear a click. There is no second chance.</p>
+<p>So the code that fills blocks may not do anything whose time is unknown:</p><ul><li><b>No locks.</b> Whoever holds the lock may be paused by Windows.</li><li><b>No allocating or freeing.</b> The memory manager has locks of its own.</li><li><b>No files, no printing.</b></li></ul>
+<p>The screens send commands through a <b>ring buffer</b> with 256 places: one thread only writes, the other only reads, so no lock is needed. An old song can't be freed by the audio thread either, so it is <b>sent back</b> through a second ring and thrown away by the screen's thread.</p>
+<h3>Reading the clock without a lock</h3><p>The screen needs five numbers that belong together to know which moment is being heard. The audio thread adds one to a counter before writing (odd: busy) and one after (even: done). The reader looks at the counter, reads, and looks again. If it was odd or has changed, it reads again. This is a <b>seqlock</b>: the writer never waits for the reader.</p></div>
+<div class="demo"><h3>Time to fill one block</h3><canvas id="eng" aria-label="Chart of time used per block"></canvas>
+<label class="s">Block <input type="range" id="e-size" min="64" max="2048" step="32" value="480"><output></output></label>
+<label class="s">Work <input type="range" id="e-work" min="1" max="20" step="0.5" value="3"><output></output></label>
+<label class="c"><input type="checkbox" id="e-lock">Use a lock, sometimes held by the screen</label><p class="out" id="e-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="thread"></div>
+
+<section class="band" id="pitch" data-t="Pitch"><h2>Pitch: when does the wave look like itself again?</h2><div class="two"><div>
+<p>A sung note repeats. An A at 220 Hz repeats 220 times a second. <b>YIN</b> (2002) finds how long one repeat is:</p>
+<ol><li><b>Difference.</b> Shift the sound by τ samples and add up the squared differences. At the right shift, almost nothing is left.</li><li><b>Normalise.</b> Divide by the average so far. Without this the smallest shift always wins, because a wave is very like itself a moment ago.</li><li><b>First dip below 0.15.</b> Not the deepest: two repeats fit just as well as one, and would give a note an octave too low.</li><li><b>Parabola.</b> The true bottom lies between two samples. Three points give its place.</li></ol>
+<p>Then frequency is sample rate ÷ τ. Notes are counted in semitones: <code>69 + 12·log2(hz / 440)</code>, so that the same step sounds equally large everywhere.</p>
+<p>Corvio first drops the sound to about 16 to 22 thousand samples a second. A voice stays below 1,100 Hz, and the work falls with the square. Anything under −45 dB counts as silence.</p>
+<p><b>Where it fails:</b> two notes at once. That is why a song is listened to with a looser threshold (0.3), and why the clean-voice add-on exists.</p></div>
+<div class="demo"><h3>Unlikeness for each shift</h3><canvas id="yin" aria-label="YIN curve with threshold and dip"></canvas>
+<label class="s">Note <input type="range" id="y-f" min="80" max="900" value="220"><output></output></label>
+<label class="s">Noise <input type="range" id="y-n" min="0" max="2" step="0.05" value="0.2"><output></output></label>
+<label class="s">Threshold <input type="range" id="y-t" min="0.02" max="1" step="0.01" value="0.15"><output></output></label>
+<div class="row"><button id="y-play">Listen</button></div><p class="out" id="y-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="pitch"></div>
+
+<section class="band" id="voice" data-t="Removing the voice"><h2>Taking out the singer with one subtraction</h2><div class="two"><div>
+<p>In most songs the singer is in the middle: the same numbers left and right. Guitars are often to the sides. So:</p><pre>side = (left - right) / 2   the singer is gone
+mid  = (left + right) / 2   the singer is loud</pre>
+<p>The bass is in the middle too and would vanish. Corvio takes <code>mid</code>, keeps only what is below 160 Hz with two filters in a row, and adds it back.</p>
+<p>The other way round is useful as well: <code>mid</code> without the bass is the <b>guide</b>, a rough version of the voice. Pitch and word times are found in it.</p>
+<p><b>Limits.</b> Mono files: everything is in the middle, so nothing would be left. Corvio checks this and refuses above 98.5% middle. Echo on the voice is often wide and stays behind. Snare drums go too.</p>
+<p><b>The add-on</b> uses a trained model instead: it looks at the spectrum of a few seconds and predicts the part that is instruments. Better, slower, and a download, so it is optional.</p></div>
+<div class="demo"><h3>A tiny song: voice, guitar, bass</h3><canvas id="kar" aria-label="Level of each part before and after"></canvas>
+<label class="s">Singer's place <input type="range" id="k-pan" min="-1" max="1" step="0.05" value="0"><output></output></label>
+<label class="c"><input type="checkbox" id="k-bass" checked>Give the bass back</label>
+<div class="row"><button id="k-a">Song</button><button id="k-b">Without voice</button></div><p class="out" id="k-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="voice"></div>
+
+<section class="band" id="slow" data-t="Slowing down"><h2>Slower, but not lower</h2><div class="two"><div>
+<p>Play a tape at half speed and the voice drops an octave, because every wave is twice as long. To keep the pitch, the waves must keep their length and there must be <b>more</b> of them.</p>
+<p><b>Overlap-add:</b> cut the song into pieces of 46 ms, lay them out further apart, and fade one into the next. The fades (Hann windows) always add up to exactly 1. But the waves of two pieces rarely line up, so they cancel in places and it sounds rough.</p>
+<p><b>WSOLA</b> (1993) adds one idea. Before taking a piece, slide it up to 11 ms either way, to where it best continues what was just played. “Best” is a correlation: multiply the two pieces, add up, divide by the loudness.</p>
+<p>It is done in two rounds, every fourth place first and then the three on either side of the winner: about a quarter of the work. At normal speed there is no search at all, and the output equals the input.</p>
+<p><b>Where it fails:</b> very slow speeds repeat drum hits, which stutter.</p></div>
+<div class="demo"><h3>The same voice, three ways</h3><canvas id="wso" aria-label="Waveform after stretching"></canvas>
+<label class="s">Speed <input type="range" id="w-s" min="0.5" max="1.5" step="0.05" value="0.6"><output></output></label>
+<div class="row" id="w-how"><button data-h="tape">Slow tape</button><button data-h="ola">Overlap only</button><button data-h="wsola" aria-pressed="true">WSOLA</button></div><p class="out" id="w-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="slow"></div>
+
+<section class="band" id="words" data-t="Finding words"><h2>Finding each word, with the song as the only teacher</h2><div class="two"><div>
+<p>Lyrics files usually say when a <b>line</b> starts. Corvio finds the <b>words</b>. The parts of this method are known; teaching it with only the one song it works on is unusual.</p>
+<ol><li><b>Listen</b> 100 times a second: 12 numbers for the colour of the sound (mel cepstrum), 12 for how it is changing.</li><li><b>Spell</b> each word as rough sounds.</li><li><b>Guess</b> evenly, by syllables.</li><li><b>Learn</b> what each sound is like in this song: average all the moments where the guess puts an “a”.</li><li><b>Place</b> the words again: find the likeliest way through the line.</li><li><b>Repeat</b> 4 and 5 twelve times. A better guess gives better averages, which give a better guess.</li><li><b>Start again</b> from two other singing speeds, and keep the best. A bad start can settle into a wrong answer.</li></ol>
+<p>In the words of the field: a hidden Markov model with one Gaussian per sound, trained by Viterbi from a flat start on the single song it aligns.</p>
+<h3>Placing is dynamic programming</h3><p>Trying every way through is impossible. But the best way to reach “word 2 at moment 7” only depends on the best ways to reach moment 6. So go column by column and remember where you came from. At the end, walk back.</p></div>
+<div><div class="demo"><h3>Press squares to change how well a moment fits</h3><div id="grid"></div><p class="out" id="g-out" aria-live="polite"></p></div>
+<h3 style="margin-top:28px">How good is it?</h3><div class="scroll"><table><tr><th>79 songs, 18,197 words</th><th>First</th><th>Now</th></tr><tr><td>Typical error (median)</td><td>0.23 s</td><td>0.07 s</td></tr><tr><td>Average error</td><td>0.66 s</td><td>0.27 s</td></tr><tr><td>Within 0.3 s</td><td>58%</td><td>78%</td></tr><tr><td>Without learned sounds</td><td></td><td>45%</td></tr></table></div>
+<p style="margin-top:14px">A system trained on 87,785 songs reaches 94% and isn't even told when lines start. Corvio is told. Say that before someone else does. English is its weakest language, and three of the four languages were used for tuning. <a href="https://github.com/pranavshantagiri/corvio/blob/main/docs/WORD_TIMING.md">All results</a></p></div></div></section>
+<div class="ex band" data-q="words"></div>
+
+<section class="band" id="score" data-t="Scores"><h2>Two scores that never mix</h2><div class="two"><div>
+<p>Singing late and singing wrong are different problems, so there are two exercises: <b>Tune</b> ignores timing and <b>Timing</b> ignores pitch.</p>
+<h3>Tune</h3><ol><li>Find the pitch of both, as semitones.</li><li>Move your voice by whole octaves to match. A low voice may sing a high song.</li><li>Lay one curve over the other with <b>dynamic time warping</b>: each moment of yours may pair with an earlier or later one, but never go back.</li><li>Average the distance in semitones, at most 4 per moment, so one wild slip can't ruin a line.</li></ol>
+<pre>pitch = 100 × (1 - error / 4)
+total = 0.75 × pitch + 0.25 × coverage</pre><p>65 passes. Coverage asks if you sang about as much as the line holds. The drawing at the top of this page is exactly this.</p>
+<h3>Timing</h3><p>Find where sounds begin, and give each to at most one word. Full marks within 0.07 s, none past 0.17 s. If Corvio guessed the word times itself, it is milder: 0.13 and 0.30 s, because its own guess may be the one that's off.</p>
+<p>First it tries every constant delay from −0.30 to +0.50 s, and takes the one that explains you best. That is your headphones, not you. Past 0.25 s, though, lateness costs points.</p>
+<p>The real one also judges how long you hold words and counts stray sounds, or else drumming on the table would pass.</p></div>
+<div class="demo"><h3>Tap along</h3><canvas id="tap" aria-label="Beats and your taps"></canvas>
+<div class="row"><button id="t-go">Start 8 beats</button><button id="t-tap">Tap (or space)</button></div>
+<label class="c"><input type="checkbox" id="t-shift" checked>Take out a constant delay</label><p class="out" id="t-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="score"></div>
+
+<section class="band" id="tempo" data-t="Tempo"><h2>Tempo: the song against itself</h2><div class="two"><div>
+<p>Note where the sound gets suddenly louder, 100 times a second. Now slide the list along itself. Where the beats fall on beats again, you have the length of a beat. This is <b>autocorrelation</b>, the same idea as in pitch, a hundred times slower.</p>
+<p>The trouble is that half and double the tempo fit as well. Three things help:</p><ul><li><b>Doubling.</b> A true beat also fits after 2, 4, 8 and 16 beats, since music comes in such groups. A wrong one drifts off.</li><li><b>Bass by itself.</b> A cymbal between beats is as sudden as the drum on them, but not as low.</li><li><b>Taste.</b> Tempos near 118 are a little more likely.</li></ul>
+<p>Checked against the word times of real songs, it is right for 62 of 68.</p></div>
+<div class="demo"><h3>How well each tempo fits</h3><canvas id="tem" aria-label="Score for each tempo"></canvas>
+<label class="s">True tempo <input type="range" id="m-b" min="62" max="190" value="96"><output></output></label>
+<label class="s">Between beats <input type="range" id="m-o" min="0" max="1.2" step="0.1" value="0.9"><output></output></label>
+<label class="c"><input type="checkbox" id="m-d" checked>Doubling</label><label class="c"><input type="checkbox" id="m-t" checked>Taste</label><p class="out" id="m-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="tempo"></div>
+
+<section class="band" id="key" data-t="Key and harmony"><h2>Which key, and who sings the second voice</h2><div class="two"><div>
+<p>A <b>Fourier transform</b> says how much of each frequency is in a moment. Fold all octaves together and you get 12 numbers: how much C, how much C#, and so on. That is a <b>chroma</b>.</p>
+<p>In the 1980s, Krumhansl and Kessler asked people how well each note fits a key. Their answers are 12 numbers for major and 12 for minor. Corvio compares the song with all 24 turned versions and takes the most alike.</p>
+<p>The <b>second voice</b> goes 3, 4 or 5 semitones above or below each note. Each choice gets points: 0.5 for being in the key, 0.25 for being a third, and up to 1 for already sounding in the song at that moment.</p>
+<p>Only 80 to 600 Hz is used. Higher up are overtones of the voice. The fifth harmonic is a major third, and would turn every minor chord major.</p></div>
+<div class="demo"><h3>Switch on the notes you hear</h3><div id="piano"></div><p class="out" id="p-out" aria-live="polite"></p></div></div></section>
+<div class="ex band" data-q="key"></div>
+
+<section class="band" id="memory" data-t="Learning"><h2>When to go slower, and when to come back</h2><div class="two"><div>
+<h3>One line: a state machine</h3><p>Hear it, sing it, get a score, again. Three misses in a row (under 65) and the line is played slower: 100%, 75%, 50%. One pass and it's a step faster. The best score only counts at full speed.</p>
+<p>The session knows nothing about sound. It is told what happened (an <code>Event</code>) and says what to do next (an <code>Action</code>). A late or unexpected event does nothing. This shape makes it easy to test: a test can sing a hundred lines in a millisecond.</p>
+<div class="demo"><div class="row" style="margin-top:0"><button id="n-pass">Sing well: 80</button><button id="n-miss">Sing badly: 40</button></div><p class="out" id="n-out" aria-live="polite"></p></div></div>
+<div><h3>Many days: SM-2</h3><p>Just before you'd forget is the best time to repeat. SM-2 (1987) keeps an <b>ease</b> per line, starting at 2.5. Right once: 1 day. Twice: 6 days. After that, the last gap times the ease. Wrong: back to the start. The original waits a day then; Corvio waits ten minutes, so it still comes in this sitting.</p>
+<div class="demo"><div id="mem"></div><div class="row" id="m-q"></div><p class="out" id="r-out" aria-live="polite"></p></div></div></div></section>
+<div class="ex band" data-q="memory"></div>
+
+<section class="band" id="rest" data-t="Everything else"><h2>The parts that hold it together</h2><div class="two"><div>
+<h3>Knowing a song by its sound</h3><p>Rename a file or turn it into an MP3, and your progress is still there. For the first 60 seconds, every 11.6 ms, Corvio looks at 33 bands of pitch and writes 32 bits: did the step between two neighbouring bands grow or shrink? Two recordings are the same if fewer than 30% of the bits differ. Strangers differ in about half.</p>
+<h3>Hearing that you started</h3><p>The first 0.3 s measure how loud your room is. 12 dB above that is a voice. It must last 0.12 s to count (coughs don't) and be gone for 0.8 s to end (breaths don't). Two different times for starting and stopping are called <b>hysteresis</b>.</p>
+<h3>Storage</h3><p>One SQLite file: songs, scores per line, when each is due, playlists, settings. Your music files are never changed.</p></div>
+<div><h3>Drawing</h3><p>egui is an <b>immediate mode</b> library: there are no lasting buttons. Each picture, the whole screen is described again, and <code>if button.clicked()</code> sits right where the button is drawn. Simple, but every picture costs work, so Corvio asks for only as many as needed: 4 a second when nothing moves, 15 for a clock, 60 for the turning record.</p>
+<h3>Rooms</h3><p>Dubbing together goes over iroh: direct, encrypted connections. One person is the host and decides everything; guests only ask. What arrives is from strangers, so its length is limited and every message checked. The rules live in core and know no network, so tests can play a whole game.</p>
+<h3>Measuring</h3><p>“It sounds better” convinces no one. Word times are measured on 79 songs, tempo on 68, and the Timing score on made-up singers, good and bad. 245 tests guard the rest. Two good-sounding ideas for the word times were dropped because the numbers got worse.</p></div></div></section>
+<div class="ex band" data-q="rest"></div>
+
+<section class="band" id="talk" data-t="Defend it"><h2>Questions you'll be asked</h2><div class="two"><div>
+<p>Answer aloud first, then open. Use your own words: these are notes, not a script.</p>
+<details><summary>Did you write this yourself?</summary><p>Tell the truth, and early: AI wrote much of the code, and the public history says so. Then say what was yours: the idea, what it should do and not do, trying it on real songs, and throwing out what felt wrong. Only claim the parts you can explain. After this page that should be all of them.</p></details>
+<details><summary>Why Rust and not Python or Electron?</summary><p>The audio thread has a few milliseconds and can't be paused by a garbage collector. Rust gives that, plus a compiler that refuses data races. The price: slow builds and fewer ready-made parts for screens.</p></details>
+<details><summary>Why not simply use a neural network for the words?</summary><p>It would be more accurate. It would also be a large download and slow without a graphics card, and would know only the languages it was trained on. Corvio's finder takes a second or two and works for any alphabet, with less certainty.</p></details>
+<details><summary>What is the weakest part?</summary><p>Everything that starts from a full mix. Finding the sung tune under loud guitars is unreliable, and about a quarter of the songs hold most of the word errors. The fix is the clean-voice add-on, at the price of a download and waiting.</p></details>
+<details><summary>How do you know that it works?</summary><p>Numbers on fixed sets of songs, and tests. Then name the gap: no study with singers has shown that people learn faster with it.</p></details>
+<details><summary>What would you do differently?</summary><p>Find your own answer. One honest start: <code>app.rs</code> has grown very long, and all screens share one big state. What would you split first?</p></details></div>
+<div><h3>Build it again, small</h3><p>The strongest proof is to make a piece yourself without looking. In this order, each in an evening or two, in any language:</p>
+<ol><li>Write a WAV file with one second of 220 Hz.</li><li>Read it back and print its pitch with YIN. 40 lines.</li><li>Remove the centre of a stereo song.</li><li>Stretch it by overlap-add, hear the roughness, then add the search.</li><li>Compare two hummed tunes with time warping.</li><li>Find the tempo of five songs you know.</li></ol>
+<p>Compare with the small versions behind this page, <a href="https://github.com/pranavshantagiri/corvio/blob/main/docs/learn/algorithms.js">algorithms.js</a>, and then with the Rust.</p>
+<h3>Read the originals</h3><ul><li>de Cheveigné and Kawahara, YIN, 2002</li><li>Verhelst and Roelands, WSOLA, 1993</li><li>Haitsma and Kalker, audio fingerprints, 2002</li><li>Krumhansl, <i>Cognitive Foundations of Musical Pitch</i>, 1990</li><li>Müller, <i>Fundamentals of Music Processing</i>: one book for nearly all of this</li></ul></div></div></section>
+
+<footer class="band"><p><a href="https://github.com/pranavshantagiri/corvio">Corvio</a> is open source (MIT). Numbers are from its code and measurements on 1 January 2027. The models here are small copies of the real algorithms; where one is simplified, the text says so.</p></footer>
+
+<script src="algorithms.js"></script>
+<script>{
+const C = Corvio, $ = id => document.getElementById(id), css = { song: '#ffaa3c', you: '#4fd1b5', ink: '#ece3dc', soft: '#aeaab0', line: '#37373b', lav: '#a89dd6', bad: '#ff8a75' };
+const SR = 22050, TAU = 2 * Math.PI, pct = v => Math.round(v) + '%';
+
+/* ---------- drawing and sound ---------- */
+function screen(id, draw) {
+  const cv = $(id), g = cv.getContext('2d');
+  const go = () => { const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return; cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); g.font = '14px Archivo, sans-serif'; draw(g, w, h); };
+  new ResizeObserver(go).observe(cv); return go;
+}
+const line = (g, pts, color, w = 2) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); let on = false; for (const [x, y] of pts) { if (y == null) { on = false; continue; } on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } g.stroke(); };
+const text = (g, s, x, y, color = css.soft, align = 'left') => { g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
+let ac, playing;
+function sound() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume?.(); return ac; }
+function play(...ch) {
+  const a = sound(), b = a.createBuffer(ch.length, ch[0].length, SR);
+  let top = 1e-6; for (const c of ch) for (const v of c) top = Math.max(top, Math.abs(v));
+  ch.forEach((c, i) => b.copyToChannel(Float32Array.from(c, v => v * Math.min(1, 0.5 / top)), i));
+  try { playing?.stop(); } catch {}
+  playing = a.createBufferSource(); playing.buffer = b; playing.connect(a.destination); playing.start();
+}
+// A reedy made-up voice: notes as MIDI, `secs` each.
+function sing(notes, secs, wobble = 0.15) {
+  const out = new Float32Array(Math.floor(notes.length * secs * SR)); let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, k = Math.floor(t / secs), u = t - k * secs; if (notes[k] == null) continue;
+    ph += TAU * C.hz(notes[k] + wobble * Math.sin(TAU * 5.5 * t)) / SR;
+    let v = 0; for (let h = 1; h < 9; h++) v += Math.sin(h * ph) / h * (h === 3 || h === 4 ? 1.6 : 1);
+    out[i] = 0.25 * v * Math.min(1, u / 0.03, (secs - u) / 0.05);
+  }
+  return out;
+}
+function slider(id, show, go) { const e = $(id), o = e.nextElementSibling, f = () => { o.textContent = show(+e.value); go(); }; e.addEventListener('input', f); o.textContent = show(+e.value); return () => +e.value; }
+const check = (id, go) => { const e = $(id); e.addEventListener('change', go); return () => e.checked; };
+
+/* ---------- the lane ---------- */
+{ const N = 120, TUNE = [60, 62, 64, 64, 67, 65, 64, 62, 60, null, 64, 67, 69, 67, 64, 62], song = Array.from({ length: N }, (_, i) => TUNE[Math.floor(i * TUNE.length / N)]);
+  const wob = (s, by, late = 0) => s.map((_, i) => { const v = s[i - late]; return v == null ? null : v + by + 0.25 * Math.sin(i * 1.3); });
+  let you = wob(song, 0.1, 1);
+  const LO = 44, HI = 76, draw = screen('lane', (g, w, h) => {
+    const X = i => 8 + i / N * (w - 16), Y = m => h - 10 - (m - LO) / (HI - LO) * (h - 20);
+    for (let m = LO; m <= HI; m += 4) line(g, [[0, Y(m)], [w, Y(m)]], '#1d1d20', 1);
+    text(g, 'C4', 8, Y(60) - 4, '#77747a');
+    g.fillStyle = css.song; song.forEach((m, i) => { if (m != null) g.fillRect(X(i), Y(m) - 5, (w - 16) / N + 0.7, 10); });
+    line(g, you.map((m, i) => [X(i), m == null ? null : Y(m)]), css.you, 3);
+    const s = C.score(song, you);
+    $('l-out').innerHTML = `<b style="font-size:30px">${Math.round(s.total)}</b> ${s.total >= 65 ? 'passes' : 'does not pass'}. Pitch ${Math.round(s.pitch)}, coverage ${Math.round(s.coverage)}${s.octaves ? `, moved ${Math.abs(s.octaves)} octave ${s.octaves > 0 ? 'up' : 'down'}` : ''}.`;
+  });
+  const cv = $('lane'); let last = null;
+  const put = e => { const r = cv.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - 8) / (r.width - 16) * N))), m = Math.max(LO, Math.min(HI, LO + (r.height - 10 - (e.clientY - r.top)) / (r.height - 20) * (HI - LO)));
+    const [a, b] = last ?? [i, m]; for (let k = Math.min(a, i); k <= Math.max(a, i); k++) you[k] = a === i ? m : b + (m - b) * (k - a) / (i - a); last = [i, m]; draw(); };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); you = Array(N).fill(null); last = null; put(e); });
+  cv.addEventListener('pointermove', e => last && put(e)); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => last = null);
+  const set = (id, f) => $(id).addEventListener('click', () => { you = f(); draw(); });
+  set('l-low', () => wob(song, -12)); set('l-late', () => wob(song, 0, 6)); set('l-flat', () => wob(song, -2)); set('l-hum', () => song.map(() => 64));
+  $('l-play').addEventListener('click', () => { const a = sing(song, 4 / N, 0), b = sing(you, 4 / N, 0), smooth = x => x; play(smooth(a).map((v, i) => 0.5 * v + (b[i] || 0))); });
+}
+
+/* ---------- audio thread ---------- */
+{ const draw = screen('eng', (g, w, h) => {
+    const limit = size() / 48, top = Math.max(limit, work()) * 2.1, n = 40, Y = v => h - v / top * (h - 24); let late = 0;
+    for (let i = 0; i < n; i++) { const jit = 0.15 * Math.abs(Math.sin(i * 7.3)) * work(), wait = lock() && i % 9 === 4 ? 8 + 6 * Math.abs(Math.sin(i)) : 0, t = work() + jit + wait; if (t > limit) late++;
+      g.fillStyle = t > limit ? css.bad : css.you; g.fillRect(i * w / n + 1, Y(t), w / n - 2, h); }
+    line(g, [[0, Y(limit)], [w, Y(limit)]], css.ink); text(g, `must be ready: ${limit.toFixed(1)} ms`, 8, Y(limit) - 8, css.ink);
+    $('e-out').innerHTML = `<b>${late}</b> of ${n} blocks come late${late ? ', and each one is a click' : ''}. Bigger blocks are safer, but everything you do is heard ${limit.toFixed(1)} ms later.`; });
+  const size = slider('e-size', v => v + '', () => draw()), work = slider('e-work', v => v + ' ms', () => draw()), lock = check('e-lock', () => draw()); }
+
+/* ---------- pitch ---------- */
+{ const noise = Float32Array.from({ length: SR }, () => Math.random() * 2 - 1);
+  const wave = () => Float32Array.from({ length: 2200 }, (_, i) => { const p = TAU * f() * i / SR; return 0.5 * Math.sin(p) + 0.3 * Math.sin(2 * p) + 0.15 * Math.sin(3 * p) + n() * 0.5 * noise[i]; });
+  const draw = screen('yin', (g, w, h) => {
+    const r = C.yin(wave(), SR, { threshold: th() }), N = r.curve.length, X = t => t / N * w, Y = v => h - 16 - Math.min(v, 1.6) / 1.6 * (h - 36);
+    line(g, [[0, Y(th())], [w, Y(th())]], css.lav, 1); text(g, 'threshold', 8, Y(th()) - 6, css.lav);
+    line(g, Array.from(r.curve, (v, t) => [X(t), Y(v)]), css.ink);
+    text(g, 'shift in samples →', w - 8, h - 3, css.soft, 'right');
+    if (r.tau) { g.fillStyle = css.you; g.beginPath(); g.arc(X(r.tau), Y(r.curve[r.tau]), 7, 0, TAU); g.fill(); }
+    const off = r.hz && 1200 * Math.log2(r.hz / f());
+    $('y-out').innerHTML = r.hz ? `Repeats after <b>${(SR / r.hz).toFixed(2)}</b> samples: ${SR} ÷ ${(SR / r.hz).toFixed(2)} = <b class="you">${r.hz.toFixed(1)} Hz</b>, ${C.name(C.midi(r.hz))}. ${Math.abs(off) > 90 ? 'Wrong note.' : `Off by ${Math.abs(off).toFixed(0)} hundredths of a semitone.`}` : 'No dip below the threshold: this counts as no voice.'; });
+  const f = slider('y-f', v => v + ' Hz', () => draw()), n = slider('y-n', v => v.toFixed(2), () => draw()), th = slider('y-t', v => v.toFixed(2), () => draw());
+  $('y-play').addEventListener('click', () => play(Float32Array.from({ length: SR }, (_, i) => { const p = TAU * f() * i / SR; return (0.5 * Math.sin(p) + 0.3 * Math.sin(2 * p) + 0.15 * Math.sin(3 * p) + n() * 0.5 * noise[i]) * Math.min(1, i / 500, (SR - i) / 2000); }))); }
+
+/* ---------- voice removal ---------- */
+{ const v = sing([64, 67, 69, 67, 64, 62, 60, 60], 0.45), len = v.length, gt = new Float32Array(len), bs = new Float32Array(len), CH = [[60, 64, 67], [57, 60, 64]];
+  for (let i = 0; i < len; i++) { const t = i / SR, b = t % 0.45, c = CH[Math.floor(t / 1.8) % 2]; for (const m of c) gt[i] += 0.12 * Math.sin(TAU * C.hz(m + 12) * t) * Math.exp(-4 * b); bs[i] = 0.35 * Math.sin(TAU * C.hz(c[0] - 24) * t) * Math.exp(-2 * b); }
+  const rms = (a, b) => { let s = 0; for (let i = 3000; i < len; i++) s += a[i] * a[i] + b[i] * b[i]; return Math.sqrt(s); };
+  const put = (x, p) => [x.map(s => s * Math.cos((p + 1) * Math.PI / 4)), x.map(s => s * Math.sin((p + 1) * Math.PI / 4))];
+  const parts = () => [['Voice', put(v, pan())], ['Guitar', put(gt, -0.8)], ['Bass', put(bs, 0)]];
+  const draw = screen('kar', (g, w, h) => { const left = [];
+    parts().forEach(([name, [l, r]], i) => { const y = 14 + i * (h - 14) / 3, k = Math.min(1, rms(...C.cancel(l, r, SR, bass())) / rms(l, r)); left.push(k);
+      text(g, name, 8, y + 14, css.ink); g.fillStyle = css.line; g.fillRect(8, y + 22, w - 16, 24); g.fillStyle = i ? css.song : css.you; g.fillRect(8, y + 22, (w - 16) * k, 24); text(g, pct(100 * k) + ' left', w - 8, y + 14, css.ink, 'right'); });
+    $('k-out').innerHTML = left[0] < 0.1 ? 'The singer is in the middle and disappears.' : `The singer stands to the side, so <b>${pct(100 * left[0])}</b> of the voice stays.`; });
+  const pan = slider('k-pan', v => v ? (v < 0 ? 'L ' : 'R ') + Math.round(Math.abs(v) * 100) : 'middle', () => draw()), bass = check('k-bass', () => draw());
+  const mix = () => { const p = parts(); return [0, 1].map(c => v.map((_, i) => p[0][1][c][i] + p[1][1][c][i] + p[2][1][c][i])); };
+  $('k-a').addEventListener('click', () => play(...mix())); $('k-b').addEventListener('click', () => play(...C.cancel(...mix(), SR, bass()))); }
+
+/* ---------- stretch ---------- */
+{ const v = sing([57, 57, 60, 64], 0.4); let how = 'wsola', y;
+  const make = () => how === 'tape' ? C.tape(v, s()) : C.stretch(v, SR, s(), how === 'wsola');
+  const draw = screen('wso', (g, w, h) => { y = make(); const from = Math.floor(0.1 * SR / s()), n = Math.floor(0.11 * SR);
+    line(g, Array.from({ length: n }, (_, i) => [i / n * w, h / 2 - (y[from + i] || 0) * h * 0.75]), css.you, 1.5); text(g, '0.11 s of the result', w - 8, h - 8, css.soft, 'right');
+    const p = C.yin(y, SR, { start: Math.floor(0.15 * SR / s()), threshold: 0.3 }).hz, want = C.hz(57), ok = p && Math.abs(C.midi(p) - 57) < 0.6;
+    $('w-out').innerHTML = `1.6 s became <b>${(y.length / SR).toFixed(1)} s</b>. Sung at 220 Hz, now <b>${p ? p.toFixed(0) + ' Hz' : 'no clear pitch'}</b>${ok ? '.' : ': not the same note.'} ${how === 'ola' ? 'Look for places where the wave shrinks or jumps: pieces that do not line up.' : how === 'wsola' ? 'The waves keep their length and join cleanly.' : 'Every wave got longer or shorter.'}`; });
+  const s = slider('w-s', v => pct(v * 100), () => draw());
+  $('w-how').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; how = b.dataset.h; for (const x of $('w-how').children) x.setAttribute('aria-pressed', x === b); draw(); play(y); }); }
+
+/* ---------- words ---------- */
+{ const ROWS = ['pause', 'hey', 'pause', 'you', 'pause'], T = 10;
+  let fit = [[2,2,0,0,0,0,0,0,0,1],[0,0,3,3,2,0,0,0,0,0],[2,1,0,0,0,2,0,0,0,1],[0,0,1,0,0,0,3,3,2,0],[2,1,0,0,0,1,0,0,1,3]]; // fit[row][moment]
+  const box = $('grid'); box.style.gridTemplateColumns = `3.4em repeat(${T},minmax(0,1fr))`;
+  box.innerHTML = ROWS.map((r, s) => `<span>${r}</span>` + Array.from({ length: T }, (_, t) => `<button data-s="${s}" data-t="${t}"></button>`).join('')).join('');
+  const show = () => { const { way } = C.place(Array.from({ length: T }, (_, t) => fit.map(r => r[t])));
+    for (const b of box.querySelectorAll('button')) { const s = +b.dataset.s, t = +b.dataset.t, on = way[t] === s, v = fit[s][t]; b.textContent = v; b.style.background = on ? css.you : ['#242427', '#45454c', '#6b6b78', '#9a96ac'][v]; b.style.color = on || v > 1 ? '#111' : css.ink; b.setAttribute('aria-label', `${ROWS[s]}, moment ${t + 1}, fits ${v} of 3${on ? ', on the way' : ''}`); }
+    const a = way.indexOf(1), b = way.indexOf(3);
+    $('g-out').innerHTML = `Green is the best way through, left to right. <b>hey</b> starts at moment ${a + 1}, <b>you</b> at moment ${b + 1}. Total: <b>${way.reduce((n, s, t) => n + fit[s][t], 0)}</b>.`; };
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const r = fit[b.dataset.s]; r[b.dataset.t] = (r[b.dataset.t] + 1) % 4; show(); } }); show(); }
+
+/* ---------- tapping ---------- */
+{ const STEP = 0.6, ticks = Array.from({ length: 8 }, (_, i) => i * STEP); let taps = ticks.map((t, i) => t + 0.11 + 0.05 * Math.sin(i * 2.4)), t0 = null, example = true;
+  const draw = screen('tap', (g, w, h) => { const X = t => 24 + (t + 0.3) / (7 * STEP + 0.7) * (w - 48), r = C.timing(ticks, taps, { shift: shift() });
+    text(g, 'beats', 8, 20, css.song); text(g, 'you', 8, h - 10, css.you);
+    ticks.forEach((t, i) => { const x = X(t + r.offset); g.fillStyle = css.line; g.fillRect(X(t + r.offset - 0.07), 34, X(0.14) - X(0), h - 68); g.fillStyle = css.song; g.fillRect(x - 2, 34, 4, (h - 68) / 2); text(g, Math.round(r.marks[i] * 100), x, h / 2 + 24, css.ink, 'center'); });
+    g.fillStyle = css.you; for (const t of taps) g.fillRect(X(t) - 2, h - 62, 4, 30);
+    $('t-out').innerHTML = `${example ? 'An example singer, always late. ' : ''}Score <b>${Math.round(r.score)}</b>, with a delay of <b>${Math.round(r.offset * 1000)} ms</b> taken out. Grey is where a tap gets full marks.`; });
+  const shift = check('t-shift', () => draw());
+  $('t-go').addEventListener('click', () => { const a = sound(); t0 = a.currentTime + 1; taps = []; example = false;
+    ticks.forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = i % 4 ? 880 : 1320; g.gain.setValueAtTime(0.25, t0 + t); g.gain.exponentialRampToValueAtTime(0.001, t0 + t + 0.06); o.connect(g).connect(a.destination); o.start(t0 + t); o.stop(t0 + t + 0.07); }); draw(); });
+  const tap = () => { if (t0 == null) return; const t = ac.currentTime - t0; if (t > -0.3 && t < 7 * STEP + 0.4) { taps.push(t); draw(); } };
+  $('t-tap').addEventListener('pointerdown', tap);
+  addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && t0 != null && ac.currentTime - t0 < 7 * STEP + 0.4) { e.preventDefault(); tap(); } }); }
+
+/* ---------- tempo ---------- */
+{ const draw = screen('tem', (g, w, h) => { const rise = new Float64Array(3000), step = 6000 / bpm();
+    for (let k = 0; k * step / 2 < 2999; k++) { const p = k * step / 2, i = Math.floor(p), a = k % 2 ? off() : k % 8 ? 0.8 : 1; rise[i] += a * (1 - p + i); rise[i + 1] += a * (p - i); }
+    const r = C.tempo([...rise], { doubling: dbl(), taste: taste() }), top = r.best.likely, X = b => 10 + (b - 60) / 140 * (w - 20);
+    for (const s of r.scores) { g.fillStyle = s === r.best ? css.you : css.line; const y = Math.max(0, s.likely / top) * (h - 62); g.fillRect(X(s.bpm) - 2, h - 24 - y, 4, y); }
+    for (const b of [60, 90, 120, 150, 180]) text(g, b, X(b), h - 6, css.soft, 'center');
+    g.fillStyle = css.song; g.fillRect(X(bpm()) - 1, 20, 2, h - 44); text(g, 'true', X(bpm()), 14, css.song, 'center');
+    const k = r.best.bpm / bpm(); $('m-out').innerHTML = `Found <b class="you">${r.best.bpm.toFixed(1)}</b> beats a minute. ${Math.abs(k - 1) < 0.03 ? 'Right.' : Math.abs(k - 2) < 0.06 ? 'Twice as fast.' : Math.abs(k - 0.5) < 0.03 ? 'Half as fast.' : 'Wrong.'}`; });
+  const bpm = slider('m-b', v => v + '', () => draw()), off = slider('m-o', v => pct(v * 100), () => draw()), dbl = check('m-d', () => draw()), taste = check('m-t', () => draw()); }
+
+/* ---------- key ---------- */
+{ const on = Array(12).fill(0); for (const i of [9, 11, 0, 2, 4, 5, 7]) on[i] = 1; on[9] = 2; on[4] = 2;
+  $('piano').innerHTML = C.NAMES.map((n, i) => `<button data-i="${i}">${n}</button>`).join('');
+  const show = () => { [...$('piano').children].forEach((b, i) => { b.setAttribute('aria-pressed', !!on[i]); b.textContent = C.NAMES[i] + (on[i] > 1 ? ' loud' : ''); });
+    const k = C.keys(on); $('p-out').innerHTML = on.some(Boolean) ? `Most alike: <b>${k[0][0]}</b> (${k[0][1].toFixed(2)}), then ${k[1][0]} (${k[1][1].toFixed(2)}) and ${k[2][0]} (${k[2][1].toFixed(2)}). Press a note again to make it louder, and once more for silence. C major and A minor use the same seven notes: only loudness tells them apart.` : 'Nothing sounds.'; };
+  $('piano').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { on[b.dataset.i] = (on[b.dataset.i] + 1) % 3; show(); } }); show(); }
+
+/* ---------- learning ---------- */
+{ let s = { pace: 2, misses: 0 }; const SP = ['50%', '75%', '100%'];
+  const show = t => $('n-out').innerHTML = `${t} Speed <b>${SP[s.pace]}</b>, misses in a row: <b>${s.misses}</b>.`;
+  const go = p => { const was = s.pace; s = C.sung(s, p); show(s.hear ? 'Three misses: hear it slower.' : s.pace > was ? 'Passed: a step faster.' : p >= 65 ? 'Passed at full speed, this counts.' : 'Missed: again.'); };
+  $('n-pass').addEventListener('click', () => go(80)); $('n-miss').addEventListener('click', () => go(40)); show('Ready.');
+  let r = { reps: 0, days: 0, ease: 2.5 }, past = [];
+  const Q = [['20', 0], ['50', 2], ['70', 3], ['80', 4], ['95', 5]];
+  $('m-q').innerHTML = Q.map(([p, q]) => `<button data-q="${q}">Score ${p}</button>`).join('') + '<button data-q="x">Start over</button>';
+  const show2 = () => { $('mem').innerHTML = past.map(d => `<i style="height:${Math.min(100, 15 + 22 * Math.log2(1 + d) / 1.4)}%">${d < 1 ? '10 min' : d + ' d'}</i>`).join(''); $('r-out').innerHTML = `Ease <b>${r.ease.toFixed(2)}</b>. ${past.length ? `Next time in <b>${r.days < 1 ? '10 minutes' : r.days + (r.days === 1 ? ' day' : ' days')}</b>.` : 'Give a score.'}`; };
+  const rate = q => { r = C.review(r, q); past.push(r.days); };
+  $('m-q').addEventListener('click', e => { const q = e.target.closest('button')?.dataset.q; if (q == null) return; if (q === 'x') { r = { reps: 0, days: 0, ease: 2.5 }; past = []; } else rate(+q); show2(); });
+  [4, 4, 4, 2, 4, 5].forEach(rate); show2(); }
+
+/* ---------- exercises: [question, answers (first is right) or [number, tolerance], why] ---------- */
+const GH = 'https://github.com/pranavshantagiri/corvio/blob/main/crates/';
+const ex = {
+map: { q: [
+  ['Why can corvio-core not open a window or a sound device by itself in its logic tests?', ['Its logic only takes data in and gives data out', 'Rust forbids it', 'Windows would block it'], 'Session, score and rooms get plain data. So tests are fast and don’t depend on a computer with a microphone.'],
+  ['A stereo song of 3 minutes at 44,100 Hz. How many numbers is that, in millions?', [15.876, 0.3], '180 × 44,100 × 2 = 15.9 million. At 4 bytes each that is 63 MB.'],
+  ['You rename a song. Why is your progress still there?', ['It is stored with a fingerprint of the sound', 'The old name is kept', 'It is written into the music file'], 'Corvio never writes into music files. The fingerprint comes from what the song sounds like.']],
+  t: 'Draw the map from memory on paper. Then open <a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-core/src">the folders of core</a> and write beside each box the file that does it.' },
+rust: { q: [
+  ['What does <code>Option&lt;f32&gt;</code> say in a list of pitches?', ['There may be no pitch at that moment', 'The pitch may change', 'The setting is optional'], 'Breaths and pauses have no pitch. 0 Hz would be a lie that later code might count with.'],
+  ['Two threads use one song. Why <code>Arc</code> and not a copy?', ['A copy costs about 85 MB and time; the song is only read', 'Copies are not allowed in Rust', 'Arc makes it faster to change'], 'Arc counts owners. Reading needs no lock, because nobody changes the song.'],
+  ['When is memory freed in Rust?', ['When its owner goes out of scope', 'When the garbage collector runs', 'When the program ends'], 'This is known in advance, and exactly why Corvio must make sure that the last owner is never the audio thread.']],
+  t: 'Read <a href="' + GH + 'corvio-core/src/learn/srs.rs">srs.rs</a>, the shortest complete file with tests. Say what each line does. Then run its tests:', c: 'cargo test --offline -p corvio-core srs' },
+thread: { q: [
+  ['The device asks for 480 samples at 48,000 Hz. How many ms do you have?', [10, 0.05], '480 ÷ 48,000 = 0.01 s.'],
+  ['Why does the audio thread send old songs back and not drop them?', ['Freeing memory can take an unknown time', 'The screen still shows them', 'So they can be played again'], 'Freeing 60 MB goes through the memory manager, which has locks. The screen’s thread can afford to wait.'],
+  ['The seqlock reader sees counter 7. What does it do?', ['Reads again: 7 is odd, so a write is going on', 'Uses the numbers', 'Waits for a lock'], 'Odd means busy. The writer never waits, so the sound is safe.'],
+  ['Would a lock that is held for only 1 µs be fine?', ['No: the thread holding it can be paused for far longer', 'Yes, 1 µs is short', 'Only with small blocks'], 'This is priority inversion. Not the average counts, but the worst case.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/audio/engine.rs">engine.rs</a> find <code>Command</code>, <code>collect_garbage</code> and <code>set_clock</code>. Follow one press of Pause from the screen to silence. Where does the fade come from that prevents a click?' },
+pitch: { q: [
+  ['At 22,050 samples a second the first dip is at 50. Which frequency, in Hz?', [441, 1], '22,050 ÷ 50 = 441 Hz: almost exactly A4.'],
+  ['Why take the first dip and not the deepest?', ['Two or three repeats fit as well, and would give a lower octave', 'It is faster', 'The deepest is always noise'], 'A wave that repeats every 50 samples also repeats every 100.'],
+  ['Set the noise to 2 and raise the threshold to 1. What goes wrong?', ['It reports notes that are not there', 'It gets slower', 'It always says no voice'], 'A high threshold accepts weak dips. Low: real notes are missed. Every detector has this trade.'],
+  ['How many semitones from 220 Hz to 330 Hz? (one decimal)', [7.02, 0.06], '12 × log2(330/220) = 7.02. A fifth.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/dsp/yin.rs">yin.rs</a> change <code>threshold: 0.15</code> to <code>0.6</code>. First write down which tests you think will fail. Then run them, and put it back.', c: 'cargo test --offline -p corvio-core yin' },
+voice: { q: [
+  ['Left is 0.5 and right is 0.5. What is <code>(left − right) / 2</code>?', [0, 0.0001], 'Same on both sides, so nothing is left. This is the whole trick.'],
+  ['Why does it refuse an old mono recording?', ['The whole song is in the middle and would vanish', 'Old songs have no voice', 'The quality is too low'], '<code>can_cancel</code> says no if over 98.5% of the energy is in the middle.'],
+  ['Move the singer to the right. Why does the voice come back?', ['Left and right are no longer equal', 'The filter no longer fits', 'The voice gets louder'], 'Subtraction only removes what is equal.'],
+  ['Without “Give the bass back”, what else is lost?', ['Bass and kick drum, which are also in the middle', 'The guitar', 'Nothing'], 'That is why the lows of <code>mid</code> are added back.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/dsp/karaoke.rs">karaoke.rs</a> read <code>Cancel::run</code>: five lines. Work out by hand what comes out left and right if only the bass plays.', c: 'cargo test --offline -p corvio-core karaoke' },
+slow: { q: [
+  ['A 10 s line at 50% speed. How long?', [20, 0.01], '10 ÷ 0.5.'],
+  ['A tape at 50% speed: how many semitones lower?', [12, 0.01], 'Half the frequency is one octave.'],
+  ['What does the search in WSOLA look for?', ['The place that best continues what was just played', 'The next beat', 'The quietest place'], 'If the waves line up, the crossfade adds them up. If not, they cancel.'],
+  ['Why slide at most 11 ms?', ['Enough for one wave of a low voice; more costs time and moves things around', 'The ear hears no more', 'The ring buffer is full'], 'At 90 Hz one wave takes 11 ms, so there is always a fitting place in reach.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/dsp/wsola.rs">wsola.rs</a> set <code>tolerance</code> to 0 in <code>new</code>. You have just built “Overlap only”. Which test notices? Put it back.', c: 'cargo test --offline -p corvio-core wsola' },
+words: { q: [
+  ['Why repeat learning and placing twelve times?', ['Each makes the other better', 'For twelve languages', 'One for each cepstrum number'], 'One round: 66% within 0.3 s. Twelve: 78%. This is the same idea as in k-means or EM.'],
+  ['The median error is 0.07 s, the average 0.27 s. What does that tell you?', ['Most words are good and a few are far off', 'The measurement is wrong', 'All words are 0.2 s late'], 'A few large errors pull the average up, not the median. Report both.'],
+  ['30 moments, 5 states. Viterbi looks at about 5 × 30 × 3 steps. How many is that?', [450, 1], 'Against an astronomical number of ways. Remembering the best way to each square is what saves the work.'],
+  ['Why would it be unfair to say “nearly as good as the trained system”?', ['Corvio is told when each line starts; that system is not', 'The other one is older', 'Corvio uses more songs'], 'The tasks differ. Saying so yourself makes the rest of your numbers believable.']],
+  t: 'Make a wrong square stronger in the model until “you” jumps. Then read <a href="' + GH + 'corvio-core/src/lyrics/words.rs">words.rs</a> and find the three steps listen, learn and place. Measure the demo song:', c: 'cargo run --offline -q -p corvio-core --example word_check -- "demo/Corvio Demo - Line by Line.wav"' },
+score: { q: [
+  ['Average error 1 semitone, coverage 100. What is the total?', [81.25, 0.3], 'Pitch is 100 × (1 − 1/4) = 75. Then 0.75 × 75 + 25 = 81.25. It passes at 65.'],
+  ['A song note is C, you sing B an octave up. How far apart, in semitones?', [1, 0.01], 'Octaves are ignored, and B is one below C. 11 the one way, 1 the other: the smaller counts.'],
+  ['Everything you tap is exactly 0.2 s late. Your timing score?', ['Nearly full: a constant delay is taken out', 'Zero', 'Half'], 'Sound cards and headphones delay sound. Past 0.25 s it does cost points.'],
+  ['“One long hum” at the top: why is it no good test of singing if coverage is full?', ['Coverage only counts time, pitch must do the rest', 'Humming is not recognised', 'The octave is wrong'], 'Try it: how many points does a hum get? Then decide if 65 is a good line. That is a real design question.']],
+  t: 'Draw the worst singing at the top that still passes. Then read <code>note_dist</code> and the last lines of <code>score_attempt_at</code> in <a href="' + GH + 'corvio-core/src/practice/score.rs">score.rs</a>. How would you change the formula so that your trick fails, but an honest singer doesn’t?', c: 'cargo test --offline -p corvio-core score' },
+tempo: { q: [
+  ['A beat lasts 50 steps of 10 ms. How many beats a minute?', [120, 0.1], '60 ÷ 0.5 s.'],
+  ['True tempo 70, lots of sound between the beats. Which mistake is likely?', ['140: twice as fast', '118', '71'], 'The sounds between the beats make half a beat fit as well. Try it in the model with both helpers off.'],
+  ['Why does looking 16 beats ahead make the tempo more exact?', ['A small error grows sixteen times and becomes visible', 'The beat is louder there', 'It uses more songs'], 'One step is 10 ms. Over 16 beats, that is under 1 ms per beat.']],
+  t: 'Find settings where the model is wrong, and explain why. Then read the last third of <code>beat</code> in <a href="' + GH + 'corvio-core/src/dsp/tempo.rs">tempo.rs</a>: which rule does the model here leave out?', c: 'cargo test --offline -p corvio-core tempo' },
+key: { q: [
+  ['How many keys are compared?', [24, 0.01], '12 starting notes × major and minor.'],
+  ['C major and A minor have the same notes. How are they told apart?', ['By how strongly each note is used', 'By the tempo', 'They can’t be'], 'In A minor, A and E are heard more. Switch the loud notes to C and G and watch.'],
+  ['Why nothing above 600 Hz?', ['Overtones would count as notes that nobody plays', 'The microphone can’t hear them', 'To save memory'], 'The fifth harmonic of every note is a major third above it, two octaves up.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/practice/harmony.rs">harmony.rs</a> read <code>part</code>. The lead sings E over a C major chord. Work out the points for 3, 4 and 5 semitones above. Which one wins?' },
+memory: { q: [
+  ['Right four times in a row, ease stays 2.5. The gaps are 1, 6, 15 and …? (days)', [38, 0.6], '15 × 2.5 = 37.5, rounded to 38.'],
+  ['You are at 75% speed and pass. What now?', ['100% speed', '75% again', 'The next line'], 'One pass is a step faster, as long as you stay on the line.'],
+  ['Why does the best score only count at full speed?', ['Slow is for practice; the goal is the song as it is', 'Slow scores are wrong', 'To save space'], 'Otherwise you could finish a song that you can’t sing.'],
+  ['A late “playback finished” arrives while scoring. What should happen?', ['Nothing', 'Start the next line', 'An error'], 'The last arm of the <code>match</code> answers <code>Wait</code>. Devices do send things late.']],
+  t: 'In <a href="' + GH + 'corvio-core/src/practice/session.rs">session.rs</a> write a test of your own: two misses, a pass, two misses. The speed should still be full. Run it.', c: 'cargo test --offline -p corvio-core session' },
+rest: { q: [
+  ['Two different songs: about what share of fingerprint bits differ, in percent?', [50, 5], 'Like tossing coins. The line is drawn at 30%, far from both 50 and 0.'],
+  ['Why wait 0.8 s before deciding that you stopped?', ['People breathe between words', 'The microphone is slow', 'To save power'], 'Starting needs 0.12 s and stopping 0.8 s: two thresholds so it doesn’t flicker.'],
+  ['What does immediate mode cost?', ['The whole screen is worked out again for each picture', 'Much memory', 'Buttons react late'], 'So the trick is to draw rarely: 4 pictures a second when nothing moves.'],
+  ['You change the tempo finder and your favourite song is right now. Done?', ['No: run it on all songs, it may have broken others', 'Yes', 'Yes, if it is fast'], 'That is what the 68 songs are for.']],
+  t: 'Run everything without a window and read the names of the tests. They are the shortest description of what Corvio promises.', c: 'cargo test --offline -p corvio-core' } };
+
+let done = {}; try { done = JSON.parse(localStorage.getItem('corvio-learn')) || {}; } catch {}
+const all = Object.values(ex).reduce((n, e) => n + e.q.length, 0);
+const keep = () => { try { localStorage.setItem('corvio-learn', JSON.stringify(done)); } catch {} progress(); };
+const parts = [...document.querySelectorAll('section[data-t]')];
+$('nav').innerHTML = parts.map(s => `<a href="#${s.id}">${s.dataset.t}</a>`).join('');
+function progress() { const n = Object.values(done).filter(Boolean).length; $('total').textContent = n ? `${n} of ${all} exercises solved.` : `${parts.length} chapters, ${all} exercises.`; [...$('nav').children].forEach((a, i) => { const e = ex[parts[i].id]; a.classList.toggle('done', !!e && e.q.every((_, k) => done[parts[i].id + k])); }); }
+for (const box of document.querySelectorAll('[data-q].ex')) { const id = box.dataset.q, e = ex[id];
+  box.innerHTML = `<h3>Exercises</h3><div class="qs">${e.q.map(([q, a], k) => { const num = typeof a[0] === 'number', key = id + k;
+    // The right answer is written first; it moves to a place that stays the same for each question.
+    const order = num ? [] : a.map((_, i) => (i + key.length * 7 + k) % a.length);
+    return `<fieldset data-k="${k}"><legend>${q}</legend>${num ? `<div class="num"><input type="number" step="any" id="q-${key}" aria-label="Your answer"><button>Check</button></div>` : order.map(i => `<button data-i="${i}">${a[i]}</button>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`; }).join('')}</div>
+    <div class="task"><h3>In the code</h3><p>${e.t}</p>${e.c ? `<pre>${e.c}</pre>` : ''}</div>`;
+  const solved = f => { const k = +f.dataset.k, a = e.q[k][1]; if (typeof a[0] !== 'number') f.querySelector('[data-i="0"]').classList.add('right'); f.querySelector('.why').innerHTML = '<b>Right.</b> ' + e.q[k][2]; };
+  box.querySelectorAll('fieldset').forEach(f => { if (done[id + f.dataset.k]) solved(f); });
+  const answer = (f, b) => { const k = +f.dataset.k, a = e.q[k][1], num = typeof a[0] === 'number'; let right;
+    if (num) { const v = f.querySelector('input').value; if (v === '') return; right = Math.abs(v - a[0]) <= a[1]; } else right = b.dataset.i === '0';
+    if (right) { f.querySelectorAll('.wrong').forEach(x => x.classList.remove('wrong')); done[id + k] = 1; solved(f); keep(); }
+    else { b?.classList.add('wrong'); if (!done[id + k]) f.querySelector('.why').textContent = num ? 'Not yet. Write the sum out and try again.' : 'No. Try another one.'; } };
+  box.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) answer(b.closest('fieldset'), b); });
+  box.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) answer(ev.target.closest('fieldset')); }); }
+progress();
+const see = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) [...$('nav').children].forEach(a => a.classList.toggle('now', a.hash === '#' + x.target.id)); }), { rootMargin: '-20% 0px -70%' });
+parts.forEach(s => see.observe(s));
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

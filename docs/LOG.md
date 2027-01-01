@@ -14,6 +14,12 @@ What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](..
 - **Checked:** all 237 tests of Corvio pass without the decks, and the compiler has nothing to warn about. The 5 tests of Corvio Band pass in its own repository. No live sound was tried.
 - **Version 0.2.0-alpha.1:** the next release holds everything since 27 December.
 
+### A page that explains Corvio
+- **What:** `docs/learn/index.html`: 13 chapters on how Corvio works, each with a model to play with, 44 exercises with checked answers, and tasks in the code. The models are small copies of the Rust in `algorithms.js`.
+- **Why:** whoever works on Corvio should be able to explain every part of it.
+- **Checked:** `node docs/learn/check.js` compares the copies with what the Rust tests expect. In a browser at the size of a laptop and of a phone: no errors, nothing too wide, and the models do what the text says. Nobody listened to the sounds.
+- **Found with it:** one long hum passes the Tune exercise.
+
 ## 30 December 2026
 
 ### DJ: folders, a list Next, and room for the songs
