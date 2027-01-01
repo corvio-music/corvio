@@ -204,19 +204,14 @@ impl App {
                 }
             }
         }
-        // The song that needs it: the open one, or one on a deck.
+        // The song that needs it: the open one.
         let sung = self.vocal == VocalMode::Karaoke || self.tab == Tab::Practice;
         let open = self.song.as_ref().map(|s| &s.track).filter(|_| sung);
         let new = |t: &&SharedTrack| {
             let done = self.clean.done.as_ref();
             !done.is_some_and(|d| Arc::ptr_eq(d, t))
         };
-        let want = if self.tab == Tab::Dj {
-            self.dj_hushed()
-        } else {
-            open.cloned()
-        };
-        let want = want.filter(|t| self.set.clean && new(&t));
+        let want = open.cloned().filter(|t| self.set.clean && new(&t));
         let same = match (&self.clean.job, &want) {
             (Some(j), Some(w)) => Arc::ptr_eq(&j.track, w),
             (None, None) => true,

@@ -1,4 +1,3 @@
-// For every program in this folder.
 fn main() {
     println!("cargo:rerun-if-changed=icon.ico");
     // Some editions of Windows have no Media Foundation: load it at its first
@@ -12,12 +11,10 @@ fn main() {
     // The icon and name Explorer and the taskbar show for the program file.
     #[cfg(windows)]
     {
-        let dj = std::env::var("CARGO_PKG_NAME").is_ok_and(|n| n == "corvio-dj");
-        let name = if dj { "Corvio DJ" } else { "Corvio" };
         winresource::WindowsResource::new()
             .set_icon("icon.ico")
-            .set("ProductName", name)
-            .set("FileDescription", name)
+            .set("ProductName", "Corvio")
+            .set("FileDescription", "Corvio")
             .compile()
             .expect("the icon goes into the program");
     }

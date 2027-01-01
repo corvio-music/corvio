@@ -1,5 +1,4 @@
-//! Corvio, for learning and playing songs, and Corvio DJ, for mixing them. Two
-//! programs with the same library and the same sound; see `src/bin`.
+//! Corvio, for learning and playing songs. The program is in apps/corvio.
 
 mod app;
 mod controls;
@@ -42,34 +41,21 @@ fn graphics() -> eframe::egui_wgpu::WgpuConfiguration {
     }
 }
 
-/// What a program is called: its window, its line in the Start menu, its file.
-pub(crate) fn name(dj: bool) -> &'static str {
-    if dj {
-        "Corvio DJ"
-    } else {
-        "Corvio"
-    }
-}
-
-/// Start Corvio, or Corvio DJ.
-pub fn run(dj: bool) -> Result<(), Box<dyn std::error::Error>> {
+/// Start Corvio.
+pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     // "Open with", or a file dropped on the exe.
     let song = std::env::args_os().nth(1).map(std::path::PathBuf::from);
     // Started by a copy that is just ending, for someone else.
     let again = std::env::var_os(app::AGAIN).is_some();
     #[cfg(windows)]
-    let Some(bell) = one::first(name(dj), &app::own_data_dir(), song.as_deref(), again) else {
+    let Some(bell) = one::first("Corvio", &app::own_data_dir(), song.as_deref(), again) else {
         return Ok(());
     };
-    let icon: &[u8] = if dj {
-        include_bytes!("../../../apps/corvio-dj/icon.png")
-    } else {
-        include_bytes!("../../../apps/corvio/icon.png")
-    };
+    let icon = include_bytes!("../../../apps/corvio/icon.png");
     let icon = eframe::icon_data::from_png_bytes(icon).expect("the icon is built in");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title(name(dj))
+            .with_title("Corvio")
             .with_icon(icon)
             .with_inner_size([1200.0, 760.0])
             .with_min_inner_size([860.0, 540.0])
@@ -78,10 +64,10 @@ pub fn run(dj: bool) -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     let done = eframe::run_native(
-        name(dj),
+        "Corvio",
         options,
         Box::new(move |cc| {
-            let mut app = app::App::new(cc, dj);
+            let mut app = app::App::new(cc);
             #[cfg(windows)]
             {
                 let ctx = cc.egui_ctx.clone();
@@ -89,7 +75,7 @@ pub fn run(dj: bool) -> Result<(), Box<dyn std::error::Error>> {
             }
             if let Some(path) = song {
                 app.open_song(path);
-            } else if !dj {
+            } else {
                 app.reopen_last();
             }
             Ok(Box::new(shared::Shared::new(app)))

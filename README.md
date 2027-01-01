@@ -2,15 +2,6 @@
 
 *Everyone starts with a caw.*
 
-Two programs for the songs you own:
-
-| | Program | What it is for | Get it |
-|---|---|---|---|
-| <img src="apps/corvio/icon.png" width="40" alt=""> | [**Corvio**](apps/corvio) | Learn to sing, and play your music | [Download](https://github.com/pranavshantagiri/corvio/releases/latest/download/Corvio.exe) |
-| <img src="apps/corvio-dj/icon.png" width="40" alt=""> | [**Corvio DJ**](apps/corvio-dj) | Mix songs on two decks | With the next release, or [build it](#build-it) |
-
-They share one library, so songs added in one are in the other. The rest of this page is about Corvio.
-
 Learn to sing the songs you already own. Play one, sing over it, watch your pitch against the tune, then practise the lines you missed.
 
 ![The front page: the last song on a ledge with Crovious the crow, above a wall of covers](docs/front.webp)
@@ -54,7 +45,7 @@ The front page in Black, Walnut, Silver, Dusk, End credits and Tokyo night:
 
 ![The front page in all six themes](docs/themes.jpg)
 
-The pictures show the newest code, except the two of Karaoke, whose top bar has changed since. The download is a few days older, so Dub, the small windows, the DJ board and the new front page come with the next release. It looked very different a week ago: [how it grew](docs/history/README.md).
+The pictures show the newest code, except the two of Karaoke, whose top bar has changed since. The download is a few days older, so Dub, the small windows and the new front page come with the next release. It looked very different a week ago: [how it grew](docs/history/README.md).
 
 ## Your music stays with you
 
@@ -74,19 +65,17 @@ You need [Rust](https://rustup.rs).
 cargo run --release -p corvio
 ```
 
-```powershell
-cargo run --release -p corvio-dj
-```
-
 | Folder | What is in it |
 |---|---|
-| `apps/corvio`, `apps/corvio-dj` | The programs: a start file, an icon and a page about each |
-| `crates/corvio-app` | The screens of both |
+| `apps/corvio` | The program: a start file, an icon and a page about it |
+| `crates/corvio-app` | The screens |
 | `crates/corvio-core` | Sound, lyrics, scores and the library, without any screen |
 | `crates/corvio-clean`, `crates/corvio-net` | The add-on for clean vocals, and rooms over the internet |
 
-Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) starts with which program you want to work on. Plans are in the [roadmap](ROADMAP.md). Found a bug or made a theme? [Tell me](https://github.com/pranavshantagiri/corvio/issues/new/choose).
+Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) starts with what you like to do. Plans are in the [roadmap](ROADMAP.md). Found a bug or made a theme? [Tell me](https://github.com/pranavshantagiri/corvio/issues/new/choose).
 
 Questions, ideas, or just want to talk? Use [Discussions](https://github.com/pranavshantagiri/corvio/discussions), or write to me: I'm **sumbass3** on Discord.
+
+Mixing songs on two decks is a program of its own: [Corvio DJ](https://github.com/pranavshantagiri/corvio-dj). Playing with others in one room: [Corvio Band](https://github.com/pranavshantagiri/corvio-band). Both are early and wait while Corvio is worked on.
 
 [MIT](LICENSE). Picture credits are [here](docs/CREDITS.md).

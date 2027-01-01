@@ -23,13 +23,12 @@ pub(super) struct Place {
     page: Option<library::Page>,
 }
 
-/// The places of the two programs. The rest of the screens are pages of them.
+/// The places. The rest of the screens are pages of them.
 #[derive(Clone, Copy, PartialEq)]
 enum Home {
     Learn,
     Library,
     Player,
-    Dj,
 }
 
 /// A screen: the tab, and for `Tab::Practice` which of its two.
@@ -41,7 +40,6 @@ impl Home {
             Home::Learn => (Tab::Practice, Way::Learn),
             Home::Library => (Tab::Library, Way::Learn),
             Home::Player => (Tab::Player, Way::Learn),
-            Home::Dj => (Tab::Dj, Way::Learn),
         }
     }
 }
@@ -82,7 +80,6 @@ impl App {
                 Some(Home::Learn)
             }
             (Tab::Library, _) => Some(Home::Library),
-            (Tab::Dj, _) => Some(Home::Dj),
             _ => None,
         }
     }
@@ -118,22 +115,17 @@ impl App {
                     let size = if narrow { 13.0 } else { 14.0 };
                     let here = self.place();
                     let mut to = None;
-                    let places: &[_] = if self.dj_only {
-                        &[(Home::Dj, "Decks", None), (Home::Library, "Library", None)]
-                    } else {
-                        &[
-                            (Home::Learn, "Learn", Some(learn_colour())),
-                            (Home::Library, "Library", None),
-                            (Home::Player, "Player", None),
-                        ]
-                    };
-                    for &(place, name, color) in places {
+                    for (place, name, color) in [
+                        (Home::Learn, "Learn", Some(learn_colour())),
+                        (Home::Library, "Library", None),
+                        (Home::Player, "Player", None),
+                    ] {
                         let k = tab(name, None, here == Some(place), color, size);
                         if hud::tab(ui, &k).clicked() {
                             // A place opens where it was left; from inside,
                             // its name leads to its first page.
                             to = Some(match place {
-                                Home::Library | Home::Dj => place.first(),
+                                Home::Library => place.first(),
                                 p if here == Some(p) => p.first(),
                                 Home::Learn => self.last_learn,
                                 Home::Player => self.last_player,
@@ -162,9 +154,6 @@ impl App {
                         let busy = self.singing.is_some() || self.practice.is_some();
                         let song = self.song.is_some();
                         ui.add_enabled_ui(song && !busy, |ui| {
-                            if self.dj_only {
-                                return;
-                            }
                             let small = tab("", Some(Icon::Small), false, None, 15.0);
                             if named(hud::tab(ui, &small), "Small window").clicked() {
                                 self.show_mini(true);
@@ -207,7 +196,6 @@ impl App {
                 ],
                 t.song,
             ),
-            Some(Home::Dj) => (&[], t.song),
             _ => return,
         };
         let here = self.page();
@@ -226,9 +214,6 @@ impl App {
                         if ui.add(k.text(14.0).min_size(vec2(0.0, 28.0))).clicked() {
                             to = Some(*page);
                         }
-                    }
-                    if here.0 == Tab::Dj {
-                        self.dj_keys(ui);
                     }
                 });
             });
@@ -393,8 +378,7 @@ impl App {
     }
 
     pub(super) fn go_to(&mut self, tab: Tab) {
-        let own = matches!(tab, Tab::Dj | Tab::Library | Tab::Settings);
-        if self.tab == tab || self.dj_only && !own {
+        if self.tab == tab {
             return;
         }
         self.leave_here();
@@ -408,9 +392,6 @@ impl App {
         }
         if matches!(tab, Tab::Warm | Tab::Course) {
             self.send(Command::Pause);
-        }
-        if tab == Tab::Dj {
-            self.dj_open();
         }
         if tab == Tab::Settings {
             self.look_for_devices();
@@ -426,10 +407,8 @@ impl App {
         let r = egui::menu::menu_custom_button(ui, quiet, |ui| {
             ui.set_min_width(220.0);
             self.file_items(ui);
-            if !self.dj_only {
-                ui.separator();
-                self.lyrics_items(ui);
-            }
+            ui.separator();
+            self.lyrics_items(ui);
         });
         let r = r.response;
         let ink = if r.hovered() { th().lit } else { th().text };

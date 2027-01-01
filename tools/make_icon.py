@@ -1,15 +1,15 @@
-"""Draw the icons of Corvio (a record in the corner of a black tile) and Corvio
-DJ (two of them, in the colours of its decks) at every size Windows uses. Run it after changing the drawing: python tools/make_icon.py
+"""Draw the icon of Corvio, a record in the corner of a black tile, at every size
+Windows uses. Run it after changing the drawing: python tools/make_icon.py
 Small sizes get a thicker rim and no grooves, so they stay readable."""
 import pathlib
 import numpy as np
 from PIL import Image
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "apps"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "apps/corvio"
 SS = 6  # samples per pixel, each way
 
 
-def draw(size, dj=False):
+def draw(size):
     n = size * SS
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
     # Fit the tile with a hair of margin so its edge isn't cut.
@@ -29,8 +29,6 @@ def draw(size, dj=False):
         d = np.hypot(u - cx, v - cy) * 0.615 / R
         a = np.degrees(np.arctan2(cy - v, u - cx))
         shine = np.exp(-(((a - 57) / 15) ** 2)) + 0.12 * np.exp(-(((a + 10) / 25) ** 2))
-        if dj:
-            shine = shine + np.exp(-(((a + 123) / 15) ** 2))
         R = 0.615
 
         def ring(lo, hi, value):
@@ -48,11 +46,7 @@ def draw(size, dj=False):
         ring(0, label, colour)
         ring(0, 0.045 if small else 0.029, 0.015)
 
-    if dj:
-        record(0.14, 0.86, 0.47, (1.0, 0.67, 0.25))
-        record(0.86, 0.14, 0.47, (0.31, 0.82, 0.71))
-    else:
-        record(0.105, 0.86, 0.615, (0.925, 0.89, 0.865))
+    record(0.105, 0.86, 0.615, (0.925, 0.89, 0.865))
 
     # A faint light edge, so the tile shows on a black taskbar.
     w = 0.03 if small else 0.007
@@ -67,7 +61,6 @@ def draw(size, dj=False):
 
 if __name__ == "__main__":
     sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-    for name, dj in [("corvio", False), ("corvio-dj", True)]:
-        pics = [draw(s, dj) for s in sizes]
-        pics[-1].save(OUT / name / "icon.ico", sizes=[(s, s) for s in sizes], append_images=pics[:-1])
-        pics[-1].save(OUT / name / "icon.png")
+    pics = [draw(s) for s in sizes]
+    pics[-1].save(OUT / "icon.ico", sizes=[(s, s) for s in sizes], append_images=pics[:-1])
+    pics[-1].save(OUT / "icon.png")

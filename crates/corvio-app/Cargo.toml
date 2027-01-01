@@ -3,7 +3,7 @@ name = "corvio-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "The screens of Corvio and Corvio DJ. The programs are in apps/."
+description = "The screens of Corvio. The program is in apps/."
 
 [lib]
 doctest = false
@@ -19,7 +19,6 @@ eframe = { version = "0.31", default-features = false, features = ["accesskit", 
 egui = "0.31"
 rfd = "0.15"
 image = { version = "0.25", default-features = false, features = ["bmp", "jpeg", "png"] }
-midir = "0.11"
 
 # Media keys, and the song in Windows' own controls.
 [target.'cfg(windows)'.dependencies]

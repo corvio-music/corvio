@@ -2,6 +2,16 @@
 
 What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](../PLAN.md).
 
+## 1 January 2027
+
+### One repository for each program, and only Corvio at the front
+- **Why:** the owner wants to work on Corvio alone and make it as good as possible for people. Two days ago both programs stayed in one repository, because every repair would have to be made twice. That is accepted now, because the others wait.
+- **Corvio DJ** is now [corvio-dj](https://github.com/pranavshantagiri/corvio-dj): a copy of everything with its history. It still holds Corvio's screens, which cannot be reached there.
+- **Corvio Band** is now [corvio-band](https://github.com/pranavshantagiri/corvio-band): phones on the same Wi-Fi show the words of the song the computer plays, joined by a QR picture. Its plan and papers went with it. It takes sound and lyrics from this repository, at a fixed commit.
+- **Corvio Studio** is a page with a plan, no program.
+- **Taken out here:** the decks, their sound, effects, keys and controllers, about 6,200 lines, and one library (midir). `run()` has no choice of program any more.
+- **Shared library:** both programs still use the same file of songs and settings. If Corvio changes that file one day, Corvio DJ has to follow.
+
 ## 30 December 2026
 
 ### DJ: folders, a list Next, and room for the songs

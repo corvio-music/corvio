@@ -31,8 +31,6 @@ pub struct State {
     pub sleep: Option<(Instant, f32)>,
     /// The screen stays on while something plays.
     pub awake: bool,
-    /// The decks of DJ play, which this thread cannot see.
-    pub decks: bool,
     /// The engine, once there is one.
     link: Option<Link>,
     /// The song may not change by itself: someone is singing or practising.
@@ -317,7 +315,7 @@ impl Shared {
         let mut s = self.state.lock().unwrap();
         let Some(link) = s.link.clone() else { return };
         link.collect_garbage();
-        keep_awake(s.awake && (s.decks || link.status().is_playing()));
+        keep_awake(s.awake && link.status().is_playing());
         if let Some((at, volume)) = s.sleep {
             let left = at.saturating_duration_since(Instant::now()).as_secs_f32();
             if left == 0.0 && link.status().is_playing() {

@@ -213,14 +213,14 @@ Asked for on 26 December 2026 after using the deck.
 Asked for on 30 December 2026 after trying the third look. Comes before Phase 7.
 
 ### 6d.1 Places
-- [x] Learn, Library, Player, DJ in the top bar; the pages of a place in one row below, always there
+- [x] Learn, Library, Player in the top bar; the pages of a place in one row below, always there
 - [x] The song on every page: play or pause, and one click to where it plays
 - [x] Switches that look like switches: Singer, Guide, Follow and the rest
 - [x] Learn: left and right go to the line before and after; several lines as one section, looped and practised together
 ### 6d.2 Clean voice and instruments (add-on)
 - [x] Compare open models on this computer: quality, time per song, size, licence
 - [x] Download on request, with its size; separate in the background, keep the result
-- [x] Karaoke, Learn, Dub and DJ use it
+- [x] Karaoke, Learn and Dub use it
 - [ ] Word times use it
 ### 6d.3 Notes
 - [x] Measure the notes against singing with known notes, alone and inside music
@@ -232,27 +232,7 @@ Asked for on 30 December 2026 after trying the third look. Comes before Phase 7.
 - [ ] Folder view, history, most played, ratings, lists that fill themselves
 - [ ] Remember the place in long files; skip silence; save the queue as a list
 ### 6d.5 DJ
-- [x] Core: two decks and a mixer on one audio thread; beats and key of a song when it is loaded
-- [x] Simple: waves, decks, mixer, songs below
-- [x] Full: cues, loops, jumps, rolls, effects, recording, automatic DJ
-- [x] Tempo and key of the whole list in the background; correct a wrong beat by hand
-- [x] Samples, slip, reverse, brake, split headphones, matching keys
-- [x] The whole keyboard; MIDI controllers, a drawn one to try, teaching an unknown one
-- [x] Pull songs onto a deck or a sample pad, from the list or from a folder
-- [x] Corvio DJ is a program of its own, with the same library
-
-All that VirtualDJ, Serato and rekordbox have and Corvio does not, most used first (30 December 2026):
-- [x] **Songs:** folders and playlists beside the list, a list Next, what was played with a list to save, songs that fit on their own, sorting by column, a page with a long list
-- [ ] **Songs:** preview in the headphones; cues and beats from rekordbox and Serato
-- [ ] **Drums, bass and rest** on and off and with their own volume, not only the voice
-- [ ] **Four decks**
-- [ ] **Pads:** slicer, cues at another pitch, names and colours for cues, kept loops, sample banks, own pad pages
-- [ ] **Effects:** three in a row, on the voice or instruments alone, more kinds (gate, crusher, roll-out echo)
-- [ ] **Sound:** the device for Corvio alone (blocks of 3 ms in place of 10.7), a booth output, a microphone that lowers the music
-- [ ] **Automatic DJ:** changes at quiet places, own changes kept for two songs, order by pulling
-- [ ] **Hearing the next change ahead** in the headphones while the room hears this one
-- [ ] **Hardware:** a real controller tried, more makers, records with timecode, Ableton Link
-- [ ] **For a room with a screen:** videos, moving pictures to the beat, the song's name; sending the mix to a stream
+- [x] Built, then moved to a [repository of its own](https://github.com/pranavshantagiri/corvio-dj) on 1 January 2027. Nothing more for now
 ### 6d.6 Themes and skins
 - [x] Winamp skins: open `.wsz` files, in a section of their own with their pictures
 - [x] Every theme gone over; the weak ones redone or taken out
@@ -264,16 +244,15 @@ All that VirtualDJ, Serato and rekordbox have and Corvio does not, most used fir
 - [ ] Drills that fit the hardest places of the open song
 - [ ] A test at the end of each level; where to begin; rhythm, harmony and reading courses
 
-## Phase 7: Learn your part, play together ([docs/BAND.md](docs/BAND.md), design 8, R9)
+## Phase 7: Learn your part, play together (design 8, R9)
 
-Decided on 27 December 2026 after the first form and a look at other apps. Corvio helps each person in a group learn their own tricky part at home, for free, so that playing together works. It comes before 1.0. Alone is Corvio; together is **Corvio: Band**, a button in Corvio and a page on phones, not a second program.
+Decided on 27 December 2026 after the first form and a look at other apps. Corvio helps each person in a group learn their own tricky part at home, for free, so that playing together works. It comes before 1.0. Alone is Corvio; together is Corvio Band.
 
-**Three names** (decided on 29 December 2026):
-- **Corvio:** learn a song and sing it, by yourself. Learn comes first on every screen.
-- **Corvio: Band:** play it with others. It begins as a button in Corvio that phones join.
-- **Corvio: Studio:** make your own music: record, cut, mix, export. Later, and only if it is still wanted; nothing is planned for it. The synth stays in Corvio.
-
-What goes where: [docs/BAND.md](docs/BAND.md#what-goes-where).
+**Four programs, one repository each** (1 January 2027):
+- **Corvio**, here: learn a song and play it, by yourself. The only one worked on now.
+- [Corvio DJ](https://github.com/pranavshantagiri/corvio-dj): two decks. Works; waits.
+- [Corvio Band](https://github.com/pranavshantagiri/corvio-band): phones show the words of the song the computer plays. First test version; waits.
+- **Corvio Studio:** make your own music. A plan only.
 
 ### 7.1 Ask and look first
 - [ ] Try Singbud, SheetScroll and CueTracks (each with a second device), Anytune and Moises for 20 minutes each; write down what they lack
@@ -299,15 +278,8 @@ What goes where: [docs/BAND.md](docs/BAND.md#what-goes-where).
 
 **Check:** keep it only if words stay in time and people use it although it cannot slow down.
 
-### 7.5 Corvio: Band, first version
-Words and chords on the real recording, slowed and looped together. This is step 1 of the [full list](docs/BAND_FEATURES.md). Sheet music is step 3.
-- [ ] First: does a phone stay awake on a page from the computer? If not, find a way or stop here
-- [ ] One computer plays, two phones on the same Wi-Fi open a page: one song, one leader, no account, joined by QR code
-- [ ] Everyone picks words or chords; the page only shows, because browsers allow the microphone only on secure pages
-- [ ] Play, stop, "again from here" and slower for everyone, with a count-in
-- [ ] Clocks kept together, drift corrected, a lost connection comes back; measure it
-
-**Check:** one real rehearsal, and the group asks to use it again.
+### 7.5 Corvio Band
+- [x] Moved to a [repository of its own](https://github.com/pranavshantagiri/corvio-band), with its plan
 
 ### 7.6 Small Android app
 Soon after 7.5, decided on 27 December 2026.

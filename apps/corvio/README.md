@@ -12,7 +12,7 @@ cargo run --release -p corvio
 
 ## Where its code is
 
-This folder only starts the program and holds its icon. The rest is shared with [Corvio DJ](../corvio-dj) in `crates`.
+This folder only starts the program and holds its icon. The rest is in `crates`.
 
 | To change | Look in |
 |---|---|

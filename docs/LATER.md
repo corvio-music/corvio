@@ -12,13 +12,6 @@ Put off, not dropped. Each comes back only when people ask for it or Phase 7 in 
 - [ ] Dense band recordings, where the finder still settles on wrong answers (80% of all words within 0.3 s; the aim is 85%)
 - [ ] Letting go within 0.10 s (now 0.23 s)
 
-**Band, the larger part:** after 7.5 has been used in a real rehearsal
-- [ ] Marks from the rehearsal in everyone's trainer at home, on their own copy of the song
-- [ ] Today's songs in order; own key and capo; the second voice for one singer
-- [ ] "Not ready yet" shown to the group, only if that person allows it
-- [ ] A program of its own, only when the [three conditions](BAND.md#when-it-becomes-a-program-of-its-own) are met
-- [ ] Steps 2 to 6 of the [full list](BAND_FEATURES.md#the-order): notes for each instrument moving with the recording, pens, pedals, and pages that turn by listening
-
 **Lesson packs (design 9):** a teacher or player who wants to write one comes first
 - [ ] Open file format: steps with notes, tabs, loops, target speed and what counts as passed; one folder per pack
 - [ ] Play a pack in Learn: voice first, then piano, guitar, bass, drums, flute and violin

@@ -2,16 +2,7 @@
 
 Corvio is MIT licensed and early. Code, themes, scenes, pixel art, jokes, spelling rules, testing and bug reports all help. So does improving anything that is already here: nothing is finished.
 
-## Pick a program
-
-| | About | Run it | Its issues |
-|---|---|---|---|
-| **Corvio** | [Singing and playing](apps/corvio) | `cargo run -p corvio` | [Corvio](https://github.com/pranavshantagiri/corvio/issues?q=is%3Aopen+label%3ACorvio) |
-| **Corvio DJ** | [Two decks](apps/corvio-dj) | `cargo run -p corvio-dj` | [Corvio DJ](https://github.com/pranavshantagiri/corvio/issues?q=is%3Aopen+label%3A%22Corvio+DJ%22) |
-
-Both are in this one repository. The page of each program says which files are its own. A change in `crates/corvio-core`, or in shared parts such as the library, themes and settings, reaches both, so start both before you send it. `cargo test` tests both at once.
-
-In issues and pull requests, say which program you mean.
+Corvio DJ and Corvio Band have repositories of their own: [corvio-dj](https://github.com/pranavshantagiri/corvio-dj), [corvio-band](https://github.com/pranavshantagiri/corvio-band).
 
 ## Pick by what you like
 
@@ -22,13 +13,12 @@ In issues and pull requests, say which program you mean.
 | Write jokes | [Crovious](#crovious) |
 | Speak another language | [Languages](#languages) |
 | Sing or play | [Without code](#without-code) |
-| Mix songs, or own a DJ controller | [Corvio DJ](#corvio-dj) |
-| Write Rust | [Corvio](#corvio), [Corvio DJ](#corvio-dj), [Platforms](#platforms) |
+| Write Rust | [Corvio](#corvio), [Platforms](#platforms) |
 | Do signal processing | [Sound and algorithms](#sound-and-algorithms-cratescorvio-core) |
 
 ## Start
 
-1. Install [Rust](https://rustup.rs) and run one of the two programs, as above.
+1. Install [Rust](https://rustup.rs) and run `cargo run -p corvio`.
 2. Core tests take seconds: `cargo test -p corvio-core`.
 3. Read [PLAN.md](PLAN.md) for the tasks and [docs/DESIGN.md](docs/DESIGN.md) for the reasons.
 
@@ -74,13 +64,6 @@ The download is about 410 MB. Its songs are for measuring only and must never be
 - Better score screens: which lines, which notes, and progress over weeks.
 - What a good free player still lacks: a folder view, history, ratings, lists that fill themselves. [The list](https://github.com/pranavshantagiri/corvio/issues/30).
 - Speed: find something slow, measure it, make it faster.
-
-### Corvio DJ
-
-- [Try it with a real controller](https://github.com/pranavshantagiri/corvio/issues/22). No programming, and the most useful thing right now: nobody has yet.
-- [Add your controller](https://github.com/pranavshantagiri/corvio/issues/23): one table in `hands.rs`.
-- [A shorter delay between key and sound](https://github.com/pranavshantagiri/corvio/issues/25).
-- [Everything the professional programs have](https://github.com/pranavshantagiri/corvio/issues/24): crates, stems, four decks and more.
 
 ### Skins: themes and scenes
 

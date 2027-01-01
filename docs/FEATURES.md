@@ -9,9 +9,6 @@
 | Dub: together | One hosts and shares a code; up to 12 people hear each other's dubs, give stars and play one version made of all voices. Direct and encrypted over the internet with [iroh](https://github.com/n0-computer/iroh), through its public relays where a direct way is blocked. Voices are sent, films are not |
 | Dub: a song | Up to four lines of the song, a word to use in each and 90 seconds to write your own. Then you sing them over the backing. Points for syllables, the given word and the tune |
 | Small windows | *Disc*, a round record with the song as a line around it, or *Dash*, a bar with a raised display. Both stay above other windows |
-| Corvio DJ, a program of its own | Two decks with a mixer on one audio thread. **Sync** takes the tempo of the other deck and holds the beats together; loops and jumps go by beats; a roll repeats while held and goes on where the song would have been. Three bands, filter, eight cue points, two of seven effects, headphones of their own, recording, and songs that change over by themselves. Tempo and key are worked out for a song or a whole list, and the list marks what fits. Slip, reverse, brake, samples, and beats that can be put right by hand |
-| DJ: songs | Folders and playlists beside the list; **Fits** shows what goes with the song that plays, in tempo and key; **Played** is the set so far and can be saved as a playlist. **Next** holds what comes, in any order, and Automatic takes from it first. The page Songs makes the decks flat and the list long |
-| DJ: keyboard and controllers | Every control of both decks is on the keyboard; **Keys** shows where. The Pioneer DJ DDJ-200, DDJ-400 and DDJ-FLX4 are known, any other MIDI controller can be taught, and a drawn one can be tried without having any. No real controller has been tried yet |
 | Winamp skins | Open a `.wsz` file and the small window wears it, at twice its size. None come with Corvio, as their makers keep their rights |
 | Timer | Stop after a while, getting quieter, or after this song. The screen stays on while something plays, if wanted |
 | Player board | Cue pads, pads that repeat a beat while held, loops, a filter and an echo. Turning the record is heard, forwards and backwards |
@@ -39,7 +36,7 @@
 ## Architecture
 
 ```
-apps/corvio, apps/corvio-dj   (the two programs: start file and icon)
+apps/corvio          (the program: start file and icon)
 crates/corvio-core   (library, no UI)
   audio/   decode (symphonia, FFmpeg fallback in external.rs), engine (cpal + lock-free rtrb queues), input (mic)
   dsp/     wsola, karaoke, vad, yin, dtw, fingerprint
@@ -48,7 +45,7 @@ crates/corvio-core   (library, no UI)
   learn/   srs (SM-2), dictionary
   library.rs folder scan and search
   store.rs SQLite
-crates/corvio-app    (egui desktop UI of both)
+crates/corvio-app    (egui desktop UI)
   app.rs, app/wall.rs (the front page), app/sing.rs (Karaoke and Learn), practice.rs (bridges the session to the engine, mic and VAD), widgets.rs, mascot.rs (the crow)
 ```
 

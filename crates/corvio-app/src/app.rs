@@ -45,9 +45,7 @@ mod by_hand;
 mod clean;
 mod course;
 mod deck;
-mod dj;
 mod dub;
-mod hands;
 mod keep;
 mod library;
 mod looks;
@@ -148,7 +146,6 @@ enum Tab {
     Words,
     Round,
     Library,
-    Dj,
     Settings,
 }
 
@@ -263,7 +260,7 @@ pub struct App {
     before_tap: Lyrics,
     /// The song is held by hand: where, and whether to play on afterwards.
     scrub: Option<(f64, bool)>,
-    /// The two knobs of a DJ: -1 to 1, and 0 to 1. Not kept.
+    /// The knobs Filter and Echo: -1 to 1, and 0 to 1. Not kept.
     filter: f64,
     echo: f64,
     /// A few beats repeated while a pad is held.
@@ -281,8 +278,6 @@ pub struct App {
     trail: Vec<shell::Place>,
     /// The window is a small bar, and the size to go back to.
     mini: Option<(Vec2, bool)>,
-    /// This is Corvio DJ.
-    dj_only: bool,
     /// The main window, for Windows. 0 in tests.
     window: isize,
     /// The dots of a point when the widget got its shape.
@@ -321,7 +316,6 @@ pub struct App {
     dub: dub::Dub,
     round: round::Round,
     movie: movie::Movie,
-    dj: dj::Dj,
     /// Winamp skins, once they were looked for.
     skins: Option<Vec<skin::Skin>>,
     together: together::Together,
@@ -592,7 +586,7 @@ fn describe(path: &Path, buf: &corvio_core::audio::buffer::AudioBuffer) -> Strin
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>, dj_only: bool) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let mut status = String::new();
         let db = db_path();
         for old in old_db_paths() {
@@ -623,7 +617,6 @@ impl App {
             vocal: VocalMode::Original,
             loop_line: false,
             joined: None,
-            dj_only,
             tab: Tab::Library,
             playing: Playing::new(&cc.egui_ctx),
             by_path: Default::default(),
@@ -699,7 +692,6 @@ impl App {
             dub: Default::default(),
             round: Default::default(),
             movie: Default::default(),
-            dj: Default::default(),
             skins: None,
             together: Default::default(),
             warm: Default::default(),
@@ -752,9 +744,7 @@ impl App {
             app.set = Settings::load(st);
             app.saved = app.set.clone();
         }
-        if !dj_only {
-            app.panes = panes::read(&app.set.panes);
-        }
+        app.panes = panes::read(&app.set.panes);
         app.devices_set = (app.set.output.clone(), app.set.mic.clone());
         app.open_output();
         {
@@ -798,20 +788,12 @@ impl App {
         if app.set.scan {
             app.start_scan();
         }
-        if dj_only {
-            app.shelf.view = library::View::Songs;
-            app.go_to(Tab::Dj);
-        }
         app
     }
 
     /// Play through the chosen device from now on, carrying on where the song
     /// is.
     fn open_output(&mut self) {
-        if self.dj_only {
-            // The decks have a way to the speakers of their own.
-            return self.desk_again();
-        }
         self.stop_singing();
         self.stop_practice();
         self.leave_take();
@@ -947,10 +929,6 @@ impl App {
 
     /// Open number `first` of these, with the rest to follow.
     pub fn open_list(&mut self, list: Vec<PathBuf>, first: usize, play: bool) {
-        if self.dj_only {
-            self.go_to(Tab::Dj);
-            return self.dj_load(self.free_deck(), list[first].clone());
-        }
         self.leave_song();
         self.status = format!("Loading {}", list[first].display());
         let path = list[first].clone();
@@ -1791,9 +1769,8 @@ impl App {
             }
             return;
         }
-        // DJ takes its files itself: it matters where they fall.
         let file = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone()));
-        if let Some(p) = file.filter(|_| self.tab != Tab::Dj) {
+        if let Some(p) = file {
             if self.on_movie() {
                 return self.open_scene(p);
             }
@@ -1848,9 +1825,7 @@ impl App {
             }
             return;
         }
-        if self.tab == Tab::Dj {
-            self.dj_press(ctx);
-        } else if self.song.is_some() && self.singing.is_none() && self.practice.is_none() {
+        if self.song.is_some() && self.singing.is_none() && self.practice.is_none() {
             use egui::Key::*;
             let pads = [Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8];
             for (i, k) in pads.into_iter().enumerate() {
@@ -1865,14 +1840,6 @@ impl App {
             s.is_some_and(|s| matches!(s.key, egui::Key::Enter | egui::Key::Space))
         };
         for act in acts {
-            // At the decks, only the keys that lead somewhere else.
-            let there = matches!(
-                act,
-                Act::Settings | Act::ToListen | Act::ToKaraoke | Act::ToLearn
-            );
-            if self.tab == Tab::Dj && !there {
-                continue;
-            }
             if !(held && own(self.keys.1.get(act)) && act != Act::Play) {
                 self.go_by_key(act);
             }
@@ -2062,7 +2029,6 @@ impl App {
         self.tick_singing();
         self.tick_hum();
         self.tick_climb();
-        self.tick_dj();
         self.tick_clean();
         self.tick_dub();
         self.close_when_kept(ctx);
@@ -2121,9 +2087,7 @@ impl App {
         self.paint_picture(ctx);
         self.top_bar(ctx);
         self.sync_strip(ctx);
-        if self.song.is_some()
-            && !matches!(self.tab, Tab::Player | Tab::Practice | Tab::Round | Tab::Dj)
-        {
+        if self.song.is_some() && !matches!(self.tab, Tab::Player | Tab::Practice | Tab::Round) {
             self.strip(ctx);
         }
         match self.tab {
@@ -2146,11 +2110,6 @@ impl App {
                 self.sing_screen(ctx);
             }
             Tab::Words => self.words_screen(ctx),
-            Tab::Dj => {
-                egui::CentralPanel::default()
-                    .frame(egui::Frame::new().fill(th().back()))
-                    .show(ctx, |ui| self.dj_view(ui));
-            }
             Tab::Settings => {
                 egui::CentralPanel::default()
                     .frame(egui::Frame::new().fill(th().back()).inner_margin(6))
@@ -2243,20 +2202,6 @@ impl App {
         if ui.button("Open song...").clicked() {
             ui.close_menu();
             self.open_song_dialog();
-        }
-        // The other program, where it is there.
-        #[cfg(windows)]
-        if let Some(other) = crate::install::other(!self.dj_only) {
-            let name = crate::name(!self.dj_only);
-            if ui.button(name).clicked() {
-                ui.close_menu();
-                if let Err(e) = std::process::Command::new(other).spawn() {
-                    self.status = format!("Could not start {name}: {e}");
-                }
-            }
-        }
-        if self.dj_only {
-            return self.feedback_item(ui);
         }
         if ui.button("Synth").clicked() {
             ui.close_menu();

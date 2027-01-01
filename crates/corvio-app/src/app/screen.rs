@@ -258,9 +258,6 @@ impl App {
     }
 
     pub(super) fn go_way(&mut self, way: Way) {
-        if self.dj_only {
-            return;
-        }
         if matches!(self.tab, Tab::Warm | Tab::Course) {
             self.stop_warm();
         }

@@ -184,7 +184,6 @@ impl App {
         let Some(st) = &self.store else { return };
         self.folders = st.folders().unwrap_or_default();
         self.index = Index::new(st.tracks().unwrap_or_default());
-        self.dj.songs.dirs.clear();
         self.shelf.playlists = st.playlists().unwrap_or_default();
         let paths = self.index.tracks.iter().enumerate();
         self.by_path = paths.map(|(i, t)| (PathBuf::from(&t.path), i)).collect();
@@ -198,7 +197,6 @@ impl App {
     }
 
     pub(super) fn search_again(&mut self) {
-        self.dj.songs.stale = true;
         self.found = self.index.search(&self.search);
         let sieve = &self.shelf.wall.sieve;
         self.found.retain(|&i| sieve.lets(&self.index.tracks[i]));
@@ -297,10 +295,6 @@ impl App {
                 (View::Opened, "Opened songs"),
                 (View::Recordings, "Recordings"),
             ] {
-                let sung = matches!(view, View::Covers | View::Opened | View::Recordings);
-                if self.dj_only && sung {
-                    continue;
-                }
                 if ui.pick(v, view, name).clicked() {
                     self.shelf.page = None;
                 }
@@ -585,25 +579,7 @@ impl App {
                 ui.close_menu();
             }
         }
-        if self.dj_only {
-            for (i, name) in ["Load on deck A", "Load on deck B"].into_iter().enumerate() {
-                if let (true, Some(n)) = (ui.button(name).clicked(), tracks.first()) {
-                    self.dj_load(i, PathBuf::from(&self.index.tracks[*n].path));
-                    ui.close_menu();
-                }
-            }
-            if ui.button("Add to Next").clicked() {
-                for n in tracks {
-                    let path = PathBuf::from(&self.index.tracks[*n].path);
-                    self.next_put(path, usize::MAX);
-                }
-                ui.close_menu();
-            }
-        }
         for (name, soon) in [("Play next", true), ("Add to queue", false)] {
-            if self.dj_only {
-                break;
-            }
             if ui.button(name).clicked() {
                 let mut s = self.playing.state();
                 let path = |i: &usize| PathBuf::from(&self.index.tracks[*i].path);
@@ -640,7 +616,6 @@ impl App {
                 let mut all = st.playlist(id).unwrap_or_default();
                 all.extend(paths);
                 let _ = st.set_playlist(id, &all);
-                self.dj.songs.stale = true;
             }
             _ => self.new_playlist(&paths),
         }
