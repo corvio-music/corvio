@@ -1,6 +1,7 @@
 //! Corvio, for learning and playing songs. The program is in apps/corvio.
 
 mod app;
+mod arrange;
 mod controls;
 mod film;
 mod fonts;

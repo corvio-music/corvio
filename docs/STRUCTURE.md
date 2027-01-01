@@ -37,4 +37,4 @@ From the feature lists of foobar2000, MusicBee, AIMP, Winamp and Poweramp.
 | **Lists** | Queue, playlists, M3U | Lists that fill themselves by a rule; save the queue as a list; undo | |
 | **Tags** | Reads them | Nothing: Corvio does not change music files. Corrections would be kept in its own database | Writing into files |
 | **Words** | Line and word times, search, own timing, full screen | | |
-| **Windows** | Small windows, media keys, shortcuts, themes, snapping | Winamp skins; keys on the taskbar picture; tray icon | |
+| **Windows** | Blocks to arrange, small windows, media keys, shortcuts, themes, snapping | Winamp skins; keys on the taskbar picture; tray icon | |

@@ -215,6 +215,9 @@ impl App {
                             to = Some(*page);
                         }
                     }
+                    if here.0 == Tab::Player {
+                        self.layout_keys(ui);
+                    }
                 });
             });
         if let Some(leaf) = to {

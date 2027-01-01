@@ -4,6 +4,20 @@ What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](..
 
 ## 1 January 2027
 
+### The Player can be arranged
+- **Why:** the owner asked for much better ways to change the layout, here and in Corvio DJ.
+- **Looked at first:** [VirtualDJ](https://www.virtualdj.com/manuals/virtualdj/settings/interface.html) has ready skins, and another arrangement means writing a skin file; people [asked for a key for it](https://www.virtualdj.com/forums/250810/Wishes_and_new_features/Default_Layout_(Custom)_edit_option.html). [Mixxx](https://manual.mixxx.org/2.5/en/chapters/user_interface) shows and hides fixed parts. openDJ switches between ready layouts. foobar2000 can be arranged freely. Only ideas were taken, no code.
+- **Three layouts to start from:** Vinyl (as before), Words (large lyrics) and Album (with the queue beside it).
+- **Arrange:** the blocks go dim and show their names. Pull one beside or onto another, take it away with the cross, bring it back with Add, which finds the place with the most room. Undo, Reset, New for a layout of one's own with its own name.
+- **Gaps** between the blocks can be pulled at any time, without Arrange.
+- **Share** copies a layout as a line of text and takes one from the clipboard. Text that is not a layout is refused.
+- **Too little room:** the least needed blocks go first, then the rest get smaller. They come back with a larger window; what was chosen is kept.
+- **Blocks:** Record, Song, Lyrics, Wave, Board, Queue, Album, Equaliser. What has a block of its own leaves the pages below the song.
+- **How:** `arrange.rs`, a tree of rows and columns. The same file is in Corvio DJ. The ready crates egui_dock and egui_tiles were left alone, because they know no smallest size and drop nothing by themselves.
+- **Went wrong:** two gaps had the same name for egui; while arranging every block was blank, because egui hides what fades into a clear colour; in a small window the page keys ran over the record, so the rarer ones go there.
+- **Checked:** all 243 tests pass. Pictures in Black and Dusk, at 100 and 150%, in windows from 860 by 560 to 1700 by 1000.
+- **Not tested:** a real mouse (the tests pull with a made-up one), and blocks cannot be moved with the keyboard yet.
+
 ### One repository for each program, and only Corvio at the front
 - **Why:** the owner wants to work on Corvio alone and make it as good as possible for people. Two days ago both programs stayed in one repository, because every repair would have to be made twice. That is accepted now, because the others wait.
 - **Corvio DJ** is now [corvio-dj](https://github.com/pranavshantagiri/corvio-dj): a copy of everything with its history. It still holds Corvio's screens, which cannot be reached there.

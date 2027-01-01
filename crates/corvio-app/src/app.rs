@@ -313,6 +313,8 @@ pub struct App {
     /// The loop gets faster each time round: where the song was just now.
     climb: Option<f64>,
     trainer: trainer::Trainer,
+    /// Where the blocks of the Player are.
+    layouts: deck::Layouts,
     dub: dub::Dub,
     round: round::Round,
     movie: movie::Movie,
@@ -689,6 +691,7 @@ impl App {
             recall: Default::default(),
             climb: None,
             trainer: Default::default(),
+            layouts: Default::default(),
             dub: Default::default(),
             round: Default::default(),
             movie: Default::default(),

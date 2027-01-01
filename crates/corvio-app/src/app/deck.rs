@@ -3,15 +3,109 @@
 
 use super::panes::Pane;
 use super::*;
+use crate::arrange::{Arrange, Kind};
 use crate::hud::{self, Dial};
 use crate::parts::{self, Part};
 use crate::theme::shade;
 use crate::widgets::Move;
 use egui::{pos2, vec2, Align2, FontId, Rect, Sense, Stroke};
 
-/// How high the board below the record and the waveform are.
+/// How high the board and the waveform are.
 const CONSOLE: f32 = 122.0;
 const WAVE: f32 = 36.0;
+const ANY: f32 = f32::INFINITY;
+
+const BOARD: usize = 0;
+const SONG: usize = 1;
+const RECORD: usize = 2;
+const WORDS: usize = 3;
+const WAVES: usize = 4;
+const QUEUE: usize = 5;
+const ALBUM: usize = 6;
+const EQ: usize = 7;
+
+const fn kind(
+    name: &'static str,
+    low: [f32; 2],
+    high: [f32; 2],
+    own: [f32; 2],
+    grows: [bool; 2],
+) -> Kind {
+    Kind {
+        name,
+        low,
+        full: low,
+        high,
+        own,
+        grows,
+        spare: matches!(name.as_bytes(), b"Queue" | b"Album" | b"Equaliser"),
+    }
+}
+
+/// The blocks of the Player. The first stay longest in a small window.
+static KINDS: [Kind; 8] = [
+    kind(
+        "Board",
+        [300.0, CONSOLE],
+        [ANY, CONSOLE],
+        [1000.0, CONSOLE],
+        [true, false],
+    ),
+    kind("Song", [240.0, 96.0], [ANY; 2], [520.0, 300.0], [true; 2]),
+    kind("Record", [140.0; 2], [ANY; 2], [380.0; 2], [false, true]),
+    kind("Lyrics", [200.0, 90.0], [ANY; 2], [420.0, 300.0], [true; 2]),
+    kind(
+        "Wave",
+        [200.0, WAVE],
+        [ANY, 140.0],
+        [600.0, WAVE],
+        [true, false],
+    ),
+    kind(
+        "Queue",
+        [200.0, 110.0],
+        [ANY; 2],
+        [320.0, 260.0],
+        [false, true],
+    ),
+    kind(
+        "Album",
+        [200.0, 110.0],
+        [ANY; 2],
+        [320.0, 260.0],
+        [false, true],
+    ),
+    kind(
+        "Equaliser",
+        [430.0, 200.0],
+        [ANY, 460.0],
+        [520.0, 300.0],
+        [true, false],
+    ),
+];
+
+static BASE: [&str; 3] = [
+    "Vinyl|0||y(430 x(0 Record,600 Song),36 Wave,122 Board)",
+    "Words|0||y(430 x(380 y(300 Record,110 Song),700 Lyrics),36 Wave,122 Board)",
+    "Album|0||y(430 x(0 Record,520 Song,340 y(200 Queue,250 Album)),36 Wave,122 Board)",
+];
+
+/// The layouts of the Player, and whether those kept were read.
+pub(super) struct Layouts {
+    all: Arrange,
+    read: bool,
+    wait: bool,
+}
+
+impl Default for Layouts {
+    fn default() -> Self {
+        Self {
+            all: Arrange::new(&KINDS, &BASE),
+            read: false,
+            wait: false,
+        }
+    }
+}
 
 /// Beats repeated while a pad is held. The song goes on behind it.
 pub(super) struct Roll {
@@ -60,45 +154,111 @@ impl App {
             }
             ui.spacing_mut().item_spacing = Vec2::splat(gap);
             let all = ui.available_rect_before_wrap();
-            let wide = all.width() > 1500.0;
-            let wave = if self.popped(Pane::Song) {
-                0.0
-            } else {
-                WAVE + gap
-            };
-            let mut top = all;
-            top.max.y = all.bottom() - CONSOLE - gap - wave;
-            // The record, as large as the height allows.
-            let side = top.height().min(all.width() * 0.5);
-            let plate = top.with_max_x(top.left() + side);
-            let mut middle = top.with_min_x(plate.right() + gap);
-            let queue = wide && !self.popped(Pane::Queue);
-            if queue {
-                middle.max.x = top.right() - (all.width() * 0.2).clamp(260.0, 380.0) - gap;
-            }
-            let place = |ui: &mut egui::Ui, r: Rect, name: &str| {
-                let b = egui::UiBuilder::new().max_rect(r).id_salt(name.to_owned());
-                ui.new_child(b)
-            };
-            self.platter(&mut place(ui, plate, "platter"), plate);
-            self.display(&mut place(ui, middle, "display"), middle, wide);
-            if queue {
-                let mut r = top.with_min_x(middle.right() + gap);
-                if self.album_now().is_some() {
-                    let low = r.with_min_y(r.top() + r.height() * 0.45 + gap);
-                    self.album_view(&mut place(ui, low, "album"));
-                    r.max.y = low.top() - gap;
+            let places = self.layout_places(all);
+            for &(k, r) in &places {
+                let b = egui::UiBuilder::new().max_rect(r).id_salt(("block", k));
+                let mut own = ui.new_child(b);
+                self.layouts.all.still(&mut own);
+                let ui = &mut own;
+                match k {
+                    BOARD => self.console(ui, r),
+                    SONG => {
+                        let there = |k| places.iter().any(|p| p.0 == k);
+                        self.display(ui, r, [WORDS, QUEUE, EQ].map(there));
+                    }
+                    RECORD => self.platter(ui, r),
+                    WORDS => self.words_block(ui, r),
+                    WAVES => self.wave_row(ui, r.height()),
+                    QUEUE => self.queue_view(ui),
+                    ALBUM => self.album_view(ui),
+                    _ => {
+                        hud::glass(ui.painter(), r);
+                        let inner = r.shrink2(vec2(16.0, 12.0));
+                        let b = egui::UiBuilder::new().max_rect(inner);
+                        self.eq_body(&mut ui.new_child(b), inner.height().min(420.0));
+                    }
                 }
-                self.queue_view(&mut place(ui, r, "queue"));
             }
-            if wave > 0.0 {
-                let at = pos2(all.left(), top.bottom() + gap);
-                let r = Rect::from_min_size(at, vec2(all.width(), WAVE));
-                self.wave_row(&mut place(ui, r, "wave"), WAVE);
-            }
-            let low = all.with_min_y(all.bottom() - CONSOLE);
-            self.console(&mut place(ui, low, "low"), low);
+            self.layouts.all.handles(ui);
         });
+    }
+
+    /// Where the blocks go, without those that have a window of their own.
+    fn layout_places(&mut self, all: Rect) -> Vec<(usize, Rect)> {
+        let l = &mut self.layouts;
+        if !std::mem::replace(&mut l.read, true) {
+            let kept = self
+                .store
+                .as_ref()
+                .and_then(|st| st.setting("player_layouts").ok());
+            match kept.flatten() {
+                Some(text) => l.all.read(&text),
+                // There is room for the queue.
+                None if all.width() > 1484.0 => l.all.now = 2,
+                None => {}
+            }
+        }
+        l.wait |= l.all.take_changed();
+        // Not at every step of a pull.
+        if l.wait && !self.ctx.input(|i| i.pointer.any_down()) {
+            l.wait = false;
+            if let Some(st) = &self.store {
+                let _ = st.set_setting("player_layouts", &l.all.write());
+            }
+        }
+        let mut hide = Vec::new();
+        for (k, pane) in [
+            (WAVES, Pane::Song),
+            (WORDS, Pane::Lyrics),
+            (QUEUE, Pane::Queue),
+            (EQ, Pane::Eq),
+        ] {
+            if self.popped(pane) {
+                hide.push(k);
+            }
+        }
+        if self.album_now().is_none() {
+            hide.push(ALBUM);
+        }
+        self.layouts.all.places(all, None, &hide)
+    }
+
+    /// The layouts, in the row of the Player's pages.
+    pub(super) fn layout_keys(&mut self, ui: &mut egui::Ui) {
+        if self.song.is_none() || self.set.player_look == "Cover and lyrics" {
+            self.layouts.all.close();
+            return;
+        }
+        ui.add_space(10.0);
+        if self.layouts.all.open {
+            return self.layouts.all.keys(ui, &[], "");
+        }
+        self.layouts.all.names(ui, 130.0, |_| String::new());
+        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+            ui.add_space(8.0);
+            let k = ui.key("Arrange");
+            if k.on_hover_text("Move, resize, add and take away").clicked() {
+                self.layouts.all.open = true;
+            }
+        });
+    }
+
+    /// The words alone, as large as the place allows.
+    fn words_block(&mut self, ui: &mut egui::Ui, r: Rect) {
+        let p = ui.painter().clone();
+        hud::glass(&p, r);
+        if self.lyrics.lines.is_empty() {
+            let font = FontId::proportional(13.0);
+            p.text(
+                r.center(),
+                Align2::CENTER_CENTER,
+                "No lyrics",
+                font,
+                th().weak,
+            );
+        } else {
+            self.words_view(ui, r.shrink2(vec2(20.0, 8.0)), false);
+        }
     }
 
     /// The song as a waveform. A click goes there, whatever is going on.
@@ -234,7 +394,8 @@ impl App {
     }
 
     /// Lit glass with the song, its time, its sound and its words.
-    fn display(&mut self, ui: &mut egui::Ui, rect: Rect, wide: bool) {
+    /// `there`: words, queue and equaliser have a block of their own.
+    fn display(&mut self, ui: &mut egui::Ui, rect: Rect, there: [bool; 3]) {
         let t = th();
         let p = ui.painter().clone();
         hud::glass(&p, rect);
@@ -310,6 +471,9 @@ impl App {
 
         let mut words = inner;
         words.min.y = art.bottom() + 14.0;
+        if words.height() < 70.0 {
+            return;
+        }
         p.hline(
             words.x_range(),
             art.bottom() + 7.0,
@@ -319,14 +483,14 @@ impl App {
         let id = ui.id().with("page here");
         let was: Here = ui.data(|d| d.get_temp(id)).unwrap_or_default();
         let mut here = match was {
-            Here::Queue if wide => Here::Words,
-            Here::Eq if self.popped(Pane::Eq) => Here::Words,
+            Here::Queue if there[1] => Here::Words,
+            Here::Eq if there[2] || self.popped(Pane::Eq) => Here::Words,
             x => x,
         };
         let parts = self.trainer.open;
         let mut keys = words;
         keys.max.y = keys.min.y + 26.0;
-        let lyrics_out = self.popped(Pane::Lyrics);
+        let lyrics_out = there[0] || self.popped(Pane::Lyrics);
         let (mut out, mut big) = (None, false);
         let mut k = ui.new_child(
             egui::UiBuilder::new()
@@ -340,18 +504,23 @@ impl App {
         }
         if here == Here::Words && !lyrics_out {
             Self::pop_key(&mut k, &mut out, Pane::Lyrics);
-            big = k.key("Full screen").clicked();
-            self.sync_key(&mut k);
-            self.about_key(&mut k);
+            // In a narrow block the pages come first.
+            if keys.width() > 430.0 {
+                big = k.key("Full screen").clicked();
+                self.sync_key(&mut k);
+                self.about_key(&mut k);
+            }
         }
-        self.parts_key(&mut k);
+        if keys.width() > 300.0 {
+            self.parts_key(&mut k);
+        }
         if self.trainer.open && !parts {
             here = Here::Words;
         }
-        if !self.popped(Pane::Eq) {
+        if !there[2] && !self.popped(Pane::Eq) {
             k.pick(&mut here, Here::Eq, "Equaliser");
         }
-        if !wide {
+        if !there[1] {
             k.pick(&mut here, Here::Queue, "Queue");
         }
         let lyrics = k.pick(&mut here, Here::Words, "Lyrics").clicked();
@@ -1029,6 +1198,27 @@ mod tests {
         assert!(at(1, true));
         assert!(!at(2, true));
         assert!(!at(1, false));
+    }
+
+    #[test]
+    fn the_player_can_be_arranged() {
+        let mut look = Look::new();
+        let demo = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../demo/Corvio Demo - Line by Line.wav"
+        );
+        look.run(&format!("open:{demo};wait:0.3;click:Player;wait:0.1"));
+        look.run("click:Arrange;wait:0.1;click:Take away Record;wait:0.1");
+        look.run("click:Add;wait:0.1;click:Equaliser;wait:0.1");
+        assert!(look.names(|n| n == "Move Record").is_empty());
+        assert_eq!(look.names(|n| n == "Move Equaliser").len(), 1);
+        // Done before another song, which finds it the same.
+        look.run("click:Done;wait:0.1");
+        let kept = look.app.state().app().layouts.all.write();
+        let st = look.app.state();
+        let st = st.app();
+        let st = st.store.as_ref().unwrap();
+        assert_eq!(st.setting("player_layouts").unwrap(), Some(kept));
     }
 
     #[test]

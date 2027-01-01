@@ -392,3 +392,11 @@ Folders and playlists at the left, what comes next at the right, and a page wher
 
 <a href="43-dj-songs-songs.webp"><img src="43-dj-songs-songs.webp" width="49%" alt="The page Songs"></a>
 <a href="43-dj-songs-full.webp"><img src="43-dj-songs-full.webp" width="49%" alt="The page Full"></a>
+
+## The Player can be arranged, 1 January 2027
+
+Three layouts to start from, and a way to make others: pull a block, pull a gap, take one away, add one.
+
+<a href="44-arrange-words.webp"><img src="44-arrange-words.webp" width="49%" alt="The layout Words"></a>
+<a href="44-arrange-moving.webp"><img src="44-arrange-moving.webp" width="49%" alt="Arranging it"></a>
+<a href="44-arrange-equaliser.webp"><img src="44-arrange-equaliser.webp" width="49%" alt="With the equaliser added"></a>
