@@ -4,7 +4,7 @@
 
 Learn to sing the songs you own, and play them. It has three places: **Learn**, **Library** and **Player**.
 
-[Download](https://github.com/pranavshantagiri/corvio/releases/latest/download/Corvio.exe) · [What it does](../../README.md) · [Its open issues](https://github.com/pranavshantagiri/corvio/issues?q=is%3Aopen+label%3ACorvio)
+[Download](https://github.com/corvio-music/corvio/releases/latest/download/Corvio.exe) · [What it does](../../README.md) · [Its open issues](https://github.com/corvio-music/corvio/issues?q=is%3Aopen+label%3ACorvio)
 
 ```powershell
 cargo run --release -p corvio

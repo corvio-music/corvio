@@ -2,7 +2,7 @@
 
 Corvio is MIT licensed and early. Code, themes, scenes, pixel art, jokes, spelling rules, testing and bug reports all help. So does improving anything that is already here: nothing is finished.
 
-Corvio DJ and Corvio Band have repositories of their own: [corvio-dj](https://github.com/pranavshantagiri/corvio-dj), [corvio-band](https://github.com/pranavshantagiri/corvio-band).
+Corvio DJ and Corvio Band have repositories of their own: [corvio-dj](https://github.com/corvio-music/corvio-dj), [corvio-band](https://github.com/corvio-music/corvio-band).
 
 ## Pick by what you like
 
@@ -24,11 +24,11 @@ Corvio DJ and Corvio Band have repositories of their own: [corvio-dj](https://gi
 
 To test without touching your own library, copy the program somewhere and make a folder called `CorvioData` beside it. Without a microphone, set `CORVIO_TEST_MIC` to a WAV file; it becomes the microphone.
 
-Not sure where to begin, or have an idea? Ask in [Discussions](https://github.com/pranavshantagiri/corvio/discussions). Found something broken? [Open an issue](https://github.com/pranavshantagiri/corvio/issues/new/choose).
+Not sure where to begin, or have an idea? Ask in [Discussions](https://github.com/corvio-music/corvio/discussions). Found something broken? [Open an issue](https://github.com/corvio-music/corvio/issues/new/choose).
 
 ## Open problems
 
-Each has a number to beat or a clear finish. Say in its issue that you're on it, or write to **sumbass3** on Discord. The newest ones are in the [list of issues](https://github.com/pranavshantagiri/corvio/issues).
+Each has a number to beat or a clear finish. Say in its issue that you're on it, or write to **sumbass3** on Discord. The newest ones are in the [list of issues](https://github.com/corvio-music/corvio/issues).
 
 ### Sound and algorithms (`crates/corvio-core`)
 
@@ -62,7 +62,7 @@ The download is about 410 MB. Its songs are for measuring only and must never be
 - 150% and 200% scaling, and small windows.
 - A clearer Learn screen: people should see what to do next without reading.
 - Better score screens: which lines, which notes, and progress over weeks.
-- What a good free player still lacks: a folder view, history, ratings, lists that fill themselves. [The list](https://github.com/pranavshantagiri/corvio/issues/30).
+- What a good free player still lacks: a folder view, history, ratings, lists that fill themselves. [The list](https://github.com/corvio-music/corvio/issues/30).
 - Speed: find something slow, measure it, make it faster.
 
 ### Skins: themes and scenes
@@ -71,7 +71,7 @@ A **theme** is a text file of colours and shape. A **scene** is what moves behin
 
 New ones:
 
-- A theme of your own: Settings > Theme, change it, Save, then [share it](https://github.com/pranavshantagiri/corvio/issues/new?template=theme.yml). No programming.
+- A theme of your own: Settings > Theme, change it, Save, then [share it](https://github.com/corvio-music/corvio/issues/new?template=theme.yml). No programming.
 - A scene of your own: a few pixel art layers that repeat sideways, and about ten lines in `scene.rs`. Ideas: a train window, rain on a street, a stage with lights, under water, space.
 - Full skins like Winamp's, where buttons and panels are pictures too. Needs a design first; open an issue.
 - Scenes loaded from a folder, so nobody has to build the app to add one.

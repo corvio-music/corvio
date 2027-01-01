@@ -232,7 +232,7 @@ Asked for on 30 December 2026 after trying the third look. Comes before Phase 7.
 - [ ] Folder view, history, most played, ratings, lists that fill themselves
 - [ ] Remember the place in long files; skip silence; save the queue as a list
 ### 6d.5 DJ
-- [x] Built, then moved to a [repository of its own](https://github.com/pranavshantagiri/corvio-dj) on 1 January 2027. Nothing more for now
+- [x] Built, then moved to a [repository of its own](https://github.com/corvio-music/corvio-dj) on 1 January 2027. Nothing more for now
 ### 6d.6 Themes and skins
 - [x] Winamp skins: open `.wsz` files, in a section of their own with their pictures
 - [x] Every theme gone over; the weak ones redone or taken out
@@ -250,8 +250,8 @@ Decided on 27 December 2026 after the first form and a look at other apps. Corvi
 
 **Four programs, one repository each** (1 January 2027):
 - **Corvio**, here: learn a song and play it, by yourself. The only one worked on now.
-- [Corvio DJ](https://github.com/pranavshantagiri/corvio-dj): two decks. Works; waits.
-- [Corvio Band](https://github.com/pranavshantagiri/corvio-band): phones show the words of the song the computer plays. First test version; waits.
+- [Corvio DJ](https://github.com/corvio-music/corvio-dj): two decks. Works; waits.
+- [Corvio Band](https://github.com/corvio-music/corvio-band): phones show the words of the song the computer plays. First test version; waits.
 - **Corvio Studio:** make your own music. A plan only.
 
 ### 7.1 Ask and look first
@@ -279,7 +279,7 @@ Decided on 27 December 2026 after the first form and a look at other apps. Corvi
 **Check:** keep it only if words stay in time and people use it although it cannot slow down.
 
 ### 7.5 Corvio Band
-- [x] Moved to a [repository of its own](https://github.com/pranavshantagiri/corvio-band), with its plan
+- [x] Moved to a [repository of its own](https://github.com/corvio-music/corvio-band), with its plan
 
 ### 7.6 Small Android app
 Soon after 7.5, decided on 27 December 2026.

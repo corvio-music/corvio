@@ -66,10 +66,10 @@ footer{color:var(--soft);font-size:15px}
 <div class="two" style="margin-top:36px"><div><h3>Four crates</h3>
 <p>A crate is a Rust package. The split is the most important decision in the project: <b>the part that thinks knows nothing about windows, devices or networks.</b> That is why it can be tested in seconds without a microphone.</p>
 <div class="scroll"><table><tr><th>Crate</th><th>Lines</th><th>Job</th></tr>
-<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-core">corvio-core</a></td><td>19,100</td><td>Sound, words, scores, library</td></tr>
-<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-app">corvio-app</a></td><td>28,900</td><td>Everything you see</td></tr>
-<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-clean">corvio-clean</a></td><td>650</td><td>Optional AI voice removal</td></tr>
-<tr><td><a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-net">corvio-net</a></td><td>260</td><td>Rooms over the internet</td></tr></table></div></div>
+<tr><td><a href="https://github.com/corvio-music/corvio/tree/main/crates/corvio-core">corvio-core</a></td><td>19,100</td><td>Sound, words, scores, library</td></tr>
+<tr><td><a href="https://github.com/corvio-music/corvio/tree/main/crates/corvio-app">corvio-app</a></td><td>28,900</td><td>Everything you see</td></tr>
+<tr><td><a href="https://github.com/corvio-music/corvio/tree/main/crates/corvio-clean">corvio-clean</a></td><td>650</td><td>Optional AI voice removal</td></tr>
+<tr><td><a href="https://github.com/corvio-music/corvio/tree/main/crates/corvio-net">corvio-net</a></td><td>260</td><td>Rooms over the internet</td></tr></table></div></div>
 <div><h3>How to study this</h3><ol><li>One chapter a day. Read it, then break the model on purpose.</li><li>Do the exercises without scrolling up. Wrong answers explain themselves.</li><li>Do the task in the real code. It takes ten to thirty minutes, and this is where understanding comes from.</li><li>Close the page and explain the chapter aloud in one minute. If you get stuck, that is the part to read again.</li></ol><p>Your answers are remembered in this browser.</p></div></div></section>
 <div class="ex band" data-q="map"></div>
 
@@ -143,7 +143,7 @@ mid  = (left + right) / 2   the singer is loud</pre>
 <h3>Placing is dynamic programming</h3><p>Trying every way through is impossible. But the best way to reach “word 2 at moment 7” only depends on the best ways to reach moment 6. So go column by column and remember where you came from. At the end, walk back.</p></div>
 <div><div class="demo"><h3>Press squares to change how well a moment fits</h3><div id="grid"></div><p class="out" id="g-out" aria-live="polite"></p></div>
 <h3 style="margin-top:28px">How good is it?</h3><div class="scroll"><table><tr><th>79 songs, 18,197 words</th><th>First</th><th>Now</th></tr><tr><td>Typical error (median)</td><td>0.23 s</td><td>0.07 s</td></tr><tr><td>Average error</td><td>0.66 s</td><td>0.27 s</td></tr><tr><td>Within 0.3 s</td><td>58%</td><td>78%</td></tr><tr><td>Without learned sounds</td><td></td><td>45%</td></tr></table></div>
-<p style="margin-top:14px">A system trained on 87,785 songs reaches 94% and isn't even told when lines start. Corvio is told. Say that before someone else does. English is its weakest language, and three of the four languages were used for tuning. <a href="https://github.com/pranavshantagiri/corvio/blob/main/docs/WORD_TIMING.md">All results</a></p></div></div></section>
+<p style="margin-top:14px">A system trained on 87,785 songs reaches 94% and isn't even told when lines start. Corvio is told. Say that before someone else does. English is its weakest language, and three of the four languages were used for tuning. <a href="https://github.com/corvio-music/corvio/blob/main/docs/WORD_TIMING.md">All results</a></p></div></div></section>
 <div class="ex band" data-q="words"></div>
 
 <section class="band" id="score" data-t="Scores"><h2>Two scores that never mix</h2><div class="two"><div>
@@ -206,10 +206,10 @@ mid  = (left + right) / 2   the singer is loud</pre>
 <details><summary>What would you do differently?</summary><p>Find your own answer. One honest start: <code>app.rs</code> has grown very long, and all screens share one big state. What would you split first?</p></details></div>
 <div><h3>Build it again, small</h3><p>The strongest proof is to make a piece yourself without looking. In this order, each in an evening or two, in any language:</p>
 <ol><li>Write a WAV file with one second of 220 Hz.</li><li>Read it back and print its pitch with YIN. 40 lines.</li><li>Remove the centre of a stereo song.</li><li>Stretch it by overlap-add, hear the roughness, then add the search.</li><li>Score one hummed tune against another. Make sure that a wrong one fails.</li><li>Find the tempo of five songs you know.</li></ol>
-<p>Compare with the small versions behind this page, <a href="https://github.com/pranavshantagiri/corvio/blob/main/docs/learn/algorithms.js">algorithms.js</a>, and then with the Rust.</p>
+<p>Compare with the small versions behind this page, <a href="https://github.com/corvio-music/corvio/blob/main/docs/learn/algorithms.js">algorithms.js</a>, and then with the Rust.</p>
 <h3>Read the originals</h3><ul><li>de Cheveigné and Kawahara, YIN, 2002</li><li>Verhelst and Roelands, WSOLA, 1993</li><li>Haitsma and Kalker, audio fingerprints, 2002</li><li>Krumhansl, <i>Cognitive Foundations of Musical Pitch</i>, 1990</li><li>Müller, <i>Fundamentals of Music Processing</i>: one book for nearly all of this</li></ul></div></div></section>
 
-<footer class="band"><p><a href="https://github.com/pranavshantagiri/corvio">Corvio</a> is open source (MIT). Numbers are from its code and measurements on 1 January 2027. The models here are small copies of the real algorithms; where one is simplified, the text says so.</p></footer>
+<footer class="band"><p><a href="https://github.com/corvio-music/corvio">Corvio</a> is open source (MIT). Numbers are from its code and measurements on 1 January 2027. The models here are small copies of the real algorithms; where one is simplified, the text says so.</p></footer>
 
 <script src="algorithms.js"></script>
 <script>{
@@ -373,13 +373,13 @@ const check = (id, go) => { const e = $(id); e.addEventListener('change', go); r
   [4, 4, 4, 2, 4, 5].forEach(rate); show2(); }
 
 /* ---------- exercises: [question, answers (first is right) or [number, tolerance], why] ---------- */
-const GH = 'https://github.com/pranavshantagiri/corvio/blob/main/crates/';
+const GH = 'https://github.com/corvio-music/corvio/blob/main/crates/';
 const ex = {
 map: { q: [
   ['Why can corvio-core not open a window or a sound device by itself in its logic tests?', ['Its logic only takes data in and gives data out', 'Rust forbids it', 'Windows would block it'], 'Session, score and rooms get plain data. So tests are fast and don’t depend on a computer with a microphone.'],
   ['A stereo song of 3 minutes at 44,100 Hz. How many numbers is that, in millions?', [15.876, 0.3], '180 × 44,100 × 2 = 15.9 million. At 4 bytes each that is 63 MB.'],
   ['You rename a song. Why is your progress still there?', ['It is stored with a fingerprint of the sound', 'The old name is kept', 'It is written into the music file'], 'Corvio never writes into music files. The fingerprint comes from what the song sounds like.']],
-  t: 'Draw the map from memory on paper. Then open <a href="https://github.com/pranavshantagiri/corvio/tree/main/crates/corvio-core/src">the folders of core</a> and write beside each box the file that does it.' },
+  t: 'Draw the map from memory on paper. Then open <a href="https://github.com/corvio-music/corvio/tree/main/crates/corvio-core/src">the folders of core</a> and write beside each box the file that does it.' },
 rust: { q: [
   ['What does <code>Option&lt;f32&gt;</code> say in a list of pitches?', ['There may be no pitch at that moment', 'The pitch may change', 'The setting is optional'], 'Breaths and pauses have no pitch. 0 Hz would be a lie that later code might count with.'],
   ['Two threads use one song. Why <code>Arc</code> and not a copy?', ['A copy costs about 85 MB and time; the song is only read', 'Copies are not allowed in Rust', 'Arc makes it faster to change'], 'Arc counts owners. Reading needs no lock, because nobody changes the song.'],

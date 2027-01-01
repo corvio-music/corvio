@@ -2,7 +2,7 @@
 
 Asked for on 30 December 2026: the parts are good, but nobody can tell where they are. This page is the plan for that, and the list of what a player needs. Tasks are in [PLAN.md](../PLAN.md), Phase 6d.
 
-On 1 January 2027 the decks moved to a repository of their own, [corvio-dj](https://github.com/pranavshantagiri/corvio-dj), with their part of this page. Corvio has three places.
+On 1 January 2027 the decks moved to a repository of their own, [corvio-dj](https://github.com/corvio-music/corvio-dj), with their part of this page. Corvio has three places.
 
 ## Three places
 

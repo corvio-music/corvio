@@ -10,7 +10,7 @@ It's a Windows program for your own audio files. It works offline and needs no A
 
 ## Get it
 
-1. [Download Corvio.exe](https://github.com/pranavshantagiri/corvio/releases/latest/download/Corvio.exe) and open it. That's the whole program.
+1. [Download Corvio.exe](https://github.com/corvio-music/corvio/releases/latest/download/Corvio.exe) and open it. That's the whole program.
 2. Press **Demo song**, then **Karaoke**, then the record button. Wear headphones. Orange is the tune, teal is you.
 3. To keep it, choose **Settings > System > Start menu > Add**.
 
@@ -74,10 +74,10 @@ cargo run --release -p corvio
 | `crates/corvio-core` | Sound, lyrics, scores and the library, without any screen |
 | `crates/corvio-clean`, `crates/corvio-net` | The add-on for clean vocals, and rooms over the internet |
 
-Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) starts with what you like to do. Plans are in the [roadmap](ROADMAP.md). Found a bug or made a theme? [Tell me](https://github.com/pranavshantagiri/corvio/issues/new/choose).
+Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) starts with what you like to do. Plans are in the [roadmap](ROADMAP.md). Found a bug or made a theme? [Tell me](https://github.com/corvio-music/corvio/issues/new/choose).
 
-**Want something added? Tell me, whatever it is:** I'm **sumbass3** on Discord, or open an [issue](https://github.com/pranavshantagiri/corvio/issues) or a [discussion](https://github.com/pranavshantagiri/corvio/discussions).
+**Want something added? Tell me, whatever it is:** I'm **sumbass3** on Discord, or open an [issue](https://github.com/corvio-music/corvio/issues) or a [discussion](https://github.com/corvio-music/corvio/discussions).
 
-Mixing songs on two decks is a program of its own: [Corvio DJ](https://github.com/pranavshantagiri/corvio-dj). Playing with others in one room: [Corvio Band](https://github.com/pranavshantagiri/corvio-band). Both are early and wait while Corvio is worked on.
+Mixing songs on two decks is a program of its own: [Corvio DJ](https://github.com/corvio-music/corvio-dj). Playing with others in one room: [Corvio Band](https://github.com/corvio-music/corvio-band). Both are early and wait while Corvio is worked on.
 
 [MIT](LICENSE). Picture credits are [here](docs/CREDITS.md).
