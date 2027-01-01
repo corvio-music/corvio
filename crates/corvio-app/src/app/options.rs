@@ -303,7 +303,7 @@ impl App {
         if self.look_in_use != Some(look) {
             look.0.apply(ctx, look.1, look.2);
             self.look_in_use = Some(look);
-            // Crovious changes with it.
+            // Corvino changes with it.
             self.crow = None;
         }
     }
@@ -1024,9 +1024,9 @@ impl App {
     fn system_part(&mut self, ui: &mut egui::Ui) {
         let s = &mut self.set;
         yes(ui, "Open the last song", &mut s.reopen);
-        yes(ui, "Crovious", &mut s.crovious);
-        if s.crovious {
-            yes(ui, "Crovious's text box", &mut s.crovious_box);
+        yes(ui, "Corvino", &mut s.corvino);
+        if s.corvino {
+            yes(ui, "Corvino's text box", &mut s.corvino_box);
         }
         let name = "Pictures a second, playing";
         num(ui, name, &mut s.fps, 10.0..=60.0, 5.0, "");

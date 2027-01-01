@@ -4,7 +4,7 @@
 
 Learn to sing the songs you already own. Play one, sing over it, watch your pitch against the tune, then practise the lines you missed.
 
-![The front page: the last song on a ledge with Crovious the crow, above a wall of covers](docs/front.webp)
+![The front page: the last song on a ledge with Corvino the crow, above a wall of covers](docs/front.webp)
 
 It's a Windows program for your own audio files. It works offline and needs no AI. **This is an early alpha**, so expect rough edges.
 

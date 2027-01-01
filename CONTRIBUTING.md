@@ -8,9 +8,9 @@ Corvio DJ and Corvio Band have repositories of their own: [corvio-dj](https://gi
 
 | I can | Look at |
 |---|---|
-| Draw | [Skins](#skins-themes-and-scenes), [Crovious](#crovious) |
+| Draw | [Skins](#skins-themes-and-scenes), [Corvino](#corvino) |
 | Pick colours | [Skins](#skins-themes-and-scenes) |
-| Write jokes | [Crovious](#crovious) |
+| Write jokes | [Corvino](#corvino) |
 | Speak another language | [Languages](#languages) |
 | Sing or play | [Without code](#without-code) |
 | Write Rust | [Corvio](#corvio), [Platforms](#platforms) |
@@ -89,10 +89,10 @@ Better versions of what is there:
 
 Text must stay readable, and a test checks the built-in ones. Art must be yours or under a licence that allows sharing, with its source added to [docs/CREDITS.md](docs/CREDITS.md). No pictures from games, films or artists without permission, and no generated art.
 
-### Crovious
+### Corvino
 
 - Lines for him in `mascot.rs`. Dry, short, a crow with grudges. The pigeon is his rival.
-- Making him move: his shapes, joints and poses are ready in `art/crovious`.
+- Making him move: his shapes, joints and poses are ready in `art/corvino`.
 - Hats.
 
 ### Platforms
@@ -110,7 +110,7 @@ Corvio is made on Windows. The libraries it uses also support macOS and Linux, b
 - No locks, allocation or frees on the audio thread. Heavy work off the interface thread.
 - The core needs no AI. AI features may only be optional add-ons, off by default.
 - Never change the user's music files, tags included. Never capture or download protected streams.
-- Labels only in the interface: no slogans, tips or emojis. Crovious is the exception.
+- Labels only in the interface: no slogans, tips or emojis. Corvino is the exception.
 - Colours come from the theme, never written into a screen.
 - One change per pull request. Say what changed, why, and how you checked it, including what you did not test. Add an entry to [docs/LOG.md](docs/LOG.md).
 - Run `cargo fmt` and `cargo test` first.
