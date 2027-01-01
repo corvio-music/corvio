@@ -28,7 +28,7 @@ const Corvio = (() => {
     return { curve: d, tau: null, hz: null };
   }
 
-  // dsp/dtw.rs
+  // Time warping, which Corvio used for scores until 1 January 2027.
   function dtw(a, b, cost) {
     const n = a.length, m = b.length, acc = new Float64Array(n * m).fill(Infinity), at = (i, j) => i * m + j;
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
@@ -52,18 +52,33 @@ const Corvio = (() => {
     return { mean: acc[n * m - 1] / path.length, path: path.reverse() };
   }
 
-  // practice/score.rs: semitones apart, octaves ignored, never more than 4.
-  const apart = (a, b) => { const d = (((a - b) % 12) + 12) % 12; return Math.min(d, 12 - d, 4); };
+  // practice/score.rs, for curves of 100 frames a second.
+  const apart = (a, b) => { const d = (((a - b) % 12) + 12) % 12; return Math.min(d, 12 - d); };
   const median = v => [...v].sort((a, b) => a - b)[v.length >> 1];
-  function score(song, voice) {
+  const ends = c => [c.findIndex(x => x != null), c.findLastIndex(x => x != null)];
+  function hits(song, voice, slack, at) {
+    let all = 0, hit = 0;
+    song.forEach((s, i) => {
+      if (s == null) return;
+      all++;
+      const c = Math.round(at(i)); let off = Infinity;
+      for (let j = Math.max(0, c - slack); j <= Math.min(voice.length - 1, c + slack); j++) if (voice[j] != null) off = Math.min(off, apart(s, voice[j]));
+      hit += Math.max(0, Math.min(1, (1.8 - off) / 1.2));
+    });
+    return hit / Math.max(1, all);
+  }
+  function score(song, voice, slack = 25) {
     const r = song.filter(v => v != null), u = voice.filter(v => v != null);
-    if (u.length < 5) return { total: 0, pitch: 0, coverage: 0, octaves: 0 };
-    const ratio = u.length / r.length;
-    const coverage = 100 * (ratio < 0.7 ? ratio / 0.7 : ratio > 1.8 ? 1.8 / ratio : 1);
-    const octaves = Math.round((median(r) - median(u)) / 12);
-    const al = dtw(r, u.map(x => x + 12 * octaves), apart);
-    const pitch = 100 * Math.max(0, 1 - al.mean / 4);
-    return { total: 0.75 * pitch + 0.25 * coverage, pitch, coverage, octaves, error: al.mean };
+    if (u.length < 5) return { total: 0, pitch: 0, octaves: 0, old: 0 };
+    const ratio = u.length / r.length, [a, b] = ends(song), [c, d] = ends(voice);
+    const hit = Math.max(hits(song, voice, slack, i => i), hits(song, voice, slack, i => c + (i - a) * (d - c) / Math.max(1, b - a)));
+    const pitch = 100 * Math.min(1, hit / 0.9), octaves = Math.round((median(r) - median(u)) / 12);
+    return { total: pitch * Math.min(1, 1.8 / ratio), pitch, octaves, old: first(r, u, octaves, ratio) };
+  }
+  // The first version: the average distance after warping, and 25 points for singing long enough.
+  function first(r, u, octaves, ratio) {
+    const err = dtw(r, u.map(x => x + 12 * octaves), (a, b) => Math.min(4, apart(a, b))).mean;
+    return 75 * Math.max(0, 1 - err / 4) + 25 * (ratio < 0.7 ? ratio / 0.7 : ratio > 1.8 ? 1.8 / ratio : 1);
   }
 
   // dsp/karaoke.rs

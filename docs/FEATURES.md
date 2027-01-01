@@ -39,7 +39,7 @@
 apps/corvio          (the program: start file and icon)
 crates/corvio-core   (library, no UI)
   audio/   decode (symphonia, FFmpeg fallback in external.rs), engine (cpal + lock-free rtrb queues), input (mic)
-  dsp/     wsola, karaoke, vad, yin, dtw, fingerprint
+  dsp/     wsola, karaoke, vad, yin, fingerprint
   lyrics/  lrc, lrclib, auto (source order and matching), align (timing check)
   practice/ plan, session (state machine), score, coach (word ticks, notes, timing), take (sing-along)
   learn/   srs (SM-2), dictionary

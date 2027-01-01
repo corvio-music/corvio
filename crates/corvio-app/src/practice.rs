@@ -235,7 +235,8 @@ impl Practice {
                         let a = ((start * guide_sr as f64) as usize).min(guide.len());
                         let b = ((end * guide_sr as f64) as usize).clamp(a, guide.len());
                         // Drop the lead-in, but keep a slightly early start.
-                        let skip = ((lead - 0.25).max(0.0) * user_sr as f64) as usize;
+                        let early = lead.clamp(0.0, 0.25);
+                        let skip = ((lead - early).max(0.0) * user_sr as f64) as usize;
                         score_attempt_at(
                             &guide[a..b],
                             guide_sr,
@@ -243,6 +244,7 @@ impl Practice {
                             user_sr,
                             transpose,
                             speed as f32,
+                            early as f32,
                         )
                     } else {
                         coach::score_step(&words, &user, user_sr, lead, speed)

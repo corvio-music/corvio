@@ -1,4 +1,3 @@
-pub mod dtw;
 pub mod effects;
 pub mod eq;
 pub mod fingerprint;

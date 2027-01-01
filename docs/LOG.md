@@ -20,6 +20,24 @@ What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](..
 - **Checked:** `node docs/learn/check.js` compares the copies with what the Rust tests expect. In a browser at the size of a laptop and of a phone: no errors, nothing too wide, and the models do what the text says. Nobody listened to the sounds.
 - **Found with it:** one long hum passes the Tune exercise.
 
+### The Tune exercise no longer passes wrong notes
+- **Problem:** made-up singers on lines of real songs (`examples/tune_check.rs`) showed that nearly everybody passed: 91% of those singing another line, 97% of those singing random notes. The score was an average distance after time warping, where a random note is only three semitones off, plus 25 points for singing long enough.
+- **Now:** for each moment of the song, was the right note sung within a quarter of a second? Full marks up to 0.6 semitones, none past 1.8, as Karaoke does. Late and slow singers are laid over the song by where they begin and end. `dsp/dtw.rs` is not needed any more.
+
+| Passes | Before (35 lines) | Now (85 lines) |
+|---|---|---|
+| Careful | 100% | 97% |
+| Ordinary | 100% | 96% |
+| An octave lower | 97% | 91% |
+| A third of a second late | 100% | 91% |
+| Two semitones off | 100% | 0% |
+| One long hum | 94% | 20% |
+| Another line of the song | 91% | 15% |
+| Random notes | 97% | 2% |
+
+- **Tried and dropped:** the same rule along a warped path. A hum could stay on its best moments and passed half the time.
+- **Not known:** real singers will pass less often than these. The singers follow the notes Corvio itself hears in the song, and under loud instruments those are often wrong. Nobody has sung to it yet.
+
 ## 30 December 2026
 
 ### DJ: folders, a list Next, and room for the songs

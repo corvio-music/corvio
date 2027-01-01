@@ -10,9 +10,10 @@ for (const s of [0.5, 0.75]) {
 }
 ok(Math.abs(C.yin(C.tape(sine(220, 1), 0.5), sr).hz - 110) < 1);
 const voice = sine(440, 1); ok(rms(C.cancel(voice, voice, sr)[0].slice(4000)) < 0.02 * rms(voice));
-const tune = [60, 60, 60, 64, 64, 64, 67, 67, 67, 62, 62, 62];
+const long = v => v.flatMap(x => Array(40).fill(x)), tune = long([60, 64, 67, 69, 65, 62]);
 ok(C.score(tune, tune).total > 99.9); ok(C.score(tune, tune.map(x => x - 12)).total > 99.9);
-ok(C.score(tune, tune.map((x, i) => x + (i % 2 ? 3 : -3))).total < 65);
+for (const bad of [tune.map(x => x + 2), tune.map(() => 64), long([66, 61, 70, 63, 60, 68])]) { const s = C.score(tune, bad); ok(s.total < 65, `${s.total}`); ok(s.old > s.total); }
+ok(C.score(tune, [...Array(80).fill(null), ...tune]).total > 99.9);
 const ticks = [0, .5, 1, 1.5, 2];
 ok(C.timing(ticks, ticks.map(t => t + .2)).score > 99); ok.equal(C.timing(ticks, ticks.map(t => t + .2), { shift: false }).score, 0);
 for (const bpm of [70, 96, 128, 150]) {

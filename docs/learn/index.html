@@ -52,7 +52,7 @@ footer{color:var(--soft);font-size:15px}
 <section class="band" id="top"><div class="two" style="align-items:center">
 <div><h1>Inside Corvio</h1>
 <p style="margin-top:18px">Corvio turns sound into numbers, finds the tune and the words in them, and compares them with your voice. This page explains every part well enough to defend it in an interview or to build it again.</p>
-<p>Start here: draw a <span class="you">voice</span> over the <span class="song">song</span>. The score comes from the same steps the program uses. Draw it a whole octave too low, or a bit late, and watch what happens.</p>
+<p>Start here: draw a <span class="you">voice</span> over the <span class="song">song</span>. The score comes from the same steps the program uses. Draw it a whole octave too low, or a bit late, and watch what happens. Then try <b>One long hum</b>.</p>
 <p id="total" style="color:var(--soft)"></p></div>
 <div class="demo"><canvas id="lane" style="height:290px" aria-label="Draw a voice over the melody of a song"></canvas>
 <div class="row"><button id="l-low">An octave low</button><button id="l-late">Late</button><button id="l-flat">Two notes off</button><button id="l-hum">One long hum</button><button id="l-play">Listen</button></div>
@@ -62,7 +62,7 @@ footer{color:var(--soft);font-size:15px}
 
 <section class="band" id="map" data-t="The map"><h2>One song, from file to score</h2>
 <ol class="flow"><li><b>File</b><span>MP3, FLAC, WAV: decoded into plain numbers</span></li><li><b>Fingerprint</b><span>Recognises the song by sound, so your progress follows it</span></li><li><b>Guide</b><span>The middle of the stereo picture, where singers usually are</span></li><li><b>Words and notes</b><span>When each word starts; which note it is on</span></li><li><b>Audio thread</b><span>Slows down, removes the voice, plays</span></li></ol>
-<ol class="flow b"><li><b>Microphone</b><span>Your voice, as numbers</span></li><li><b>Voice or noise?</b><span>Louder than the room by 12 dB</span></li><li><b>Pitch</b><span>100 times a second</span></li><li><b>Score</b><span>Your curve laid over the song's</span></li><li><b>Memory</b><span>When to sing this line again</span></li></ol>
+<ol class="flow b"><li><b>Microphone</b><span>Your voice, as numbers</span></li><li><b>Voice or noise?</b><span>Louder than the room by 12 dB</span></li><li><b>Pitch</b><span>100 times a second</span></li><li><b>Score</b><span>How many of the song's notes you hit</span></li><li><b>Memory</b><span>When to sing this line again</span></li></ol>
 <div class="two" style="margin-top:36px"><div><h3>Four crates</h3>
 <p>A crate is a Rust package. The split is the most important decision in the project: <b>the part that thinks knows nothing about windows, devices or networks.</b> That is why it can be tested in seconds without a microphone.</p>
 <div class="scroll"><table><tr><th>Crate</th><th>Lines</th><th>Job</th></tr>
@@ -148,9 +148,11 @@ mid  = (left + right) / 2   the singer is loud</pre>
 
 <section class="band" id="score" data-t="Scores"><h2>Two scores that never mix</h2><div class="two"><div>
 <p>Singing late and singing wrong are different problems, so there are two exercises: <b>Tune</b> ignores timing and <b>Timing</b> ignores pitch.</p>
-<h3>Tune</h3><ol><li>Find the pitch of both, as semitones.</li><li>Move your voice by whole octaves to match. A low voice may sing a high song.</li><li>Lay one curve over the other with <b>dynamic time warping</b>: each moment of yours may pair with an earlier or later one, but never go back.</li><li>Average the distance in semitones, at most 4 per moment, so one wild slip can't ruin a line.</li></ol>
-<pre>pitch = 100 × (1 - error / 4)
-total = 0.75 × pitch + 0.25 × coverage</pre><p>65 passes. Coverage asks if you sang about as much as the line holds. The drawing at the top of this page is exactly this.</p>
+<h3>Tune</h3><ol><li>Find the pitch of both, 100 times a second, as semitones.</li><li>For every moment the song has a note, look for yours within a quarter of a second. Octaves don’t count: a low voice may sing a high song.</li><li>Up to 0.6 semitones away is full marks, past 1.8 is nothing.</li><li>Do it twice: once by the clock, once with your start and end laid over the song's, for who sings slower or later. The better one counts.</li></ol>
+<pre>score = 100 × hits / 0.9     65 passes</pre><p>Why 0.9? The song's own curve is taken from a full mix and is partly wrong, so nobody hits all of it.</p>
+<h3>A mistake worth telling</h3><p>The first version laid the curves over each other with <b>dynamic time warping</b>, averaged the distance, and gave 25 points just for singing long enough. It sounds reasonable, and all tests passed. Then this page was made, and its one long hum passed. So made-up singers tried real songs, 35 lines before and 85 now:</p>
+<div class="scroll"><table><tr><th>Who passes</th><th>Before</th><th>Now</th></tr><tr><td>Careful singer</td><td>100%</td><td>97%</td></tr><tr><td>Two semitones off</td><td>100%</td><td>0%</td></tr><tr><td>One long hum</td><td>94%</td><td>20%</td></tr><tr><td>Another line</td><td>91%</td><td>15%</td></tr><tr><td>Random notes</td><td>97%</td><td>2%</td></tr></table></div>
+<p style="margin-top:14px">An average hides what matters: a random note is only about three semitones away, and 3 of at most 4 still earned points. And warping lets a wrong singer pick the kindest moments. The lesson: test that the wrong thing fails, not only that the right thing passes.</p>
 <h3>Timing</h3><p>Find where sounds begin, and give each to at most one word. Full marks within 0.07 s, none past 0.17 s. If Corvio guessed the word times itself, it is milder: 0.13 and 0.30 s, because its own guess may be the one that's off.</p>
 <p>First it tries every constant delay from −0.30 to +0.50 s, and takes the one that explains you best. That is your headphones, not you. Past 0.25 s, though, lateness costs points.</p>
 <p>The real one also judges how long you hold words and counts stray sounds, or else drumming on the table would pass.</p></div>
@@ -191,7 +193,7 @@ total = 0.75 × pitch + 0.25 × coverage</pre><p>65 passes. Coverage asks if you
 <h3>Storage</h3><p>One SQLite file: songs, scores per line, when each is due, playlists, settings. Your music files are never changed.</p></div>
 <div><h3>Drawing</h3><p>egui is an <b>immediate mode</b> library: there are no lasting buttons. Each picture, the whole screen is described again, and <code>if button.clicked()</code> sits right where the button is drawn. Simple, but every picture costs work, so Corvio asks for only as many as needed: 4 a second when nothing moves, 15 for a clock, 60 for the turning record.</p>
 <h3>Rooms</h3><p>Dubbing together goes over iroh: direct, encrypted connections. One person is the host and decides everything; guests only ask. What arrives is from strangers, so its length is limited and every message checked. The rules live in core and know no network, so tests can play a whole game.</p>
-<h3>Measuring</h3><p>“It sounds better” convinces no one. Word times are measured on 79 songs, tempo on 68, and the Timing score on made-up singers, good and bad. 245 tests guard the rest. Two good-sounding ideas for the word times were dropped because the numbers got worse.</p></div></div></section>
+<h3>Measuring</h3><p>“It sounds better” convinces no one. Word times are measured on 79 songs, tempo on 68, and the Timing score on made-up singers, good and bad. About 245 tests guard the rest. Two good-sounding ideas for the word times were dropped because the numbers got worse.</p></div></div></section>
 <div class="ex band" data-q="rest"></div>
 
 <section class="band" id="talk" data-t="Defend it"><h2>Questions you'll be asked</h2><div class="two"><div>
@@ -203,7 +205,7 @@ total = 0.75 × pitch + 0.25 × coverage</pre><p>65 passes. Coverage asks if you
 <details><summary>How do you know that it works?</summary><p>Numbers on fixed sets of songs, and tests. Then name the gap: no study with singers has shown that people learn faster with it.</p></details>
 <details><summary>What would you do differently?</summary><p>Find your own answer. One honest start: <code>app.rs</code> has grown very long, and all screens share one big state. What would you split first?</p></details></div>
 <div><h3>Build it again, small</h3><p>The strongest proof is to make a piece yourself without looking. In this order, each in an evening or two, in any language:</p>
-<ol><li>Write a WAV file with one second of 220 Hz.</li><li>Read it back and print its pitch with YIN. 40 lines.</li><li>Remove the centre of a stereo song.</li><li>Stretch it by overlap-add, hear the roughness, then add the search.</li><li>Compare two hummed tunes with time warping.</li><li>Find the tempo of five songs you know.</li></ol>
+<ol><li>Write a WAV file with one second of 220 Hz.</li><li>Read it back and print its pitch with YIN. 40 lines.</li><li>Remove the centre of a stereo song.</li><li>Stretch it by overlap-add, hear the roughness, then add the search.</li><li>Score one hummed tune against another. Make sure that a wrong one fails.</li><li>Find the tempo of five songs you know.</li></ol>
 <p>Compare with the small versions behind this page, <a href="https://github.com/pranavshantagiri/corvio/blob/main/docs/learn/algorithms.js">algorithms.js</a>, and then with the Rust.</p>
 <h3>Read the originals</h3><ul><li>de Cheveigné and Kawahara, YIN, 2002</li><li>Verhelst and Roelands, WSOLA, 1993</li><li>Haitsma and Kalker, audio fingerprints, 2002</li><li>Krumhansl, <i>Cognitive Foundations of Musical Pitch</i>, 1990</li><li>Müller, <i>Fundamentals of Music Processing</i>: one book for nearly all of this</li></ul></div></div></section>
 
@@ -255,8 +257,8 @@ const check = (id, go) => { const e = $(id); e.addEventListener('change', go); r
     text(g, 'C4', 8, Y(60) - 4, '#77747a');
     g.fillStyle = css.song; song.forEach((m, i) => { if (m != null) g.fillRect(X(i), Y(m) - 5, (w - 16) / N + 0.7, 10); });
     line(g, you.map((m, i) => [X(i), m == null ? null : Y(m)]), css.you, 3);
-    const s = C.score(song, you);
-    $('l-out').innerHTML = `<b style="font-size:30px">${Math.round(s.total)}</b> ${s.total >= 65 ? 'passes' : 'does not pass'}. Pitch ${Math.round(s.pitch)}, coverage ${Math.round(s.coverage)}${s.octaves ? `, moved ${Math.abs(s.octaves)} octave ${s.octaves > 0 ? 'up' : 'down'}` : ''}.`;
+    const s = C.score(song, you, 4);
+    $('l-out').innerHTML = `<b style="font-size:30px">${Math.round(s.total)}</b> ${s.total >= 65 ? 'passes' : 'does not pass'}${s.octaves ? `, moved ${Math.abs(s.octaves)} octave ${s.octaves > 0 ? 'up' : 'down'}` : ''}. The first version of Corvio gave <b>${Math.round(s.old)}</b>${s.old >= 65 && s.total < 65 ? ' and let this pass' : ''}.`;
   });
   const cv = $('lane'); let last = null;
   const put = e => { const r = cv.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - 8) / (r.width - 16) * N))), m = Math.max(LO, Math.min(HI, LO + (r.height - 10 - (e.clientY - r.top)) / (r.height - 20) * (HI - LO)));
@@ -265,7 +267,7 @@ const check = (id, go) => { const e = $(id); e.addEventListener('change', go); r
   cv.addEventListener('pointermove', e => last && put(e)); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => last = null);
   const set = (id, f) => $(id).addEventListener('click', () => { you = f(); draw(); });
   set('l-low', () => wob(song, -12)); set('l-late', () => wob(song, 0, 6)); set('l-flat', () => wob(song, -2)); set('l-hum', () => song.map(() => 64));
-  $('l-play').addEventListener('click', () => { const a = sing(song, 4 / N, 0), b = sing(you, 4 / N, 0), smooth = x => x; play(smooth(a).map((v, i) => 0.5 * v + (b[i] || 0))); });
+  $('l-play').addEventListener('click', () => { const a = sing(song, 8 / N, 0), b = sing(you, 8 / N, 0); play(a.map((v, i) => 0.5 * v + (b[i] || 0))); });
 }
 
 /* ---------- audio thread ---------- */
@@ -414,11 +416,11 @@ words: { q: [
   ['Why would it be unfair to say “nearly as good as the trained system”?', ['Corvio is told when each line starts; that system is not', 'The other one is older', 'Corvio uses more songs'], 'The tasks differ. Saying so yourself makes the rest of your numbers believable.']],
   t: 'Make a wrong square stronger in the model until “you” jumps. Then read <a href="' + GH + 'corvio-core/src/lyrics/words.rs">words.rs</a> and find the three steps listen, learn and place. Measure the demo song:', c: 'cargo run --offline -q -p corvio-core --example word_check -- "demo/Corvio Demo - Line by Line.wav"' },
 score: { q: [
-  ['Average error 1 semitone, coverage 100. What is the total?', [81.25, 0.3], 'Pitch is 100 × (1 − 1/4) = 75. Then 0.75 × 75 + 25 = 81.25. It passes at 65.'],
+  ['You hit 72% of the song’s moments. Your score?', [80, 0.5], '100 × 0.72 / 0.9 = 80. It passes at 65.'],
   ['A song note is C, you sing B an octave up. How far apart, in semitones?', [1, 0.01], 'Octaves are ignored, and B is one below C. 11 the one way, 1 the other: the smaller counts.'],
   ['Everything you tap is exactly 0.2 s late. Your timing score?', ['Nearly full: a constant delay is taken out', 'Zero', 'Half'], 'Sound cards and headphones delay sound. Past 0.25 s it does cost points.'],
-  ['“One long hum” at the top: why is it no good test of singing if coverage is full?', ['Coverage only counts time, pitch must do the rest', 'Humming is not recognised', 'The octave is wrong'], 'Try it: how many points does a hum get? Then decide if 65 is a good line. That is a real design question.']],
-  t: 'Draw the worst singing at the top that still passes. Then read <code>note_dist</code> and the last lines of <code>score_attempt_at</code> in <a href="' + GH + 'corvio-core/src/practice/score.rs">score.rs</a>. How would you change the formula so that your trick fails, but an honest singer doesn’t?', c: 'cargo test --offline -p corvio-core score' },
+  ['All tests were green while a hum could pass. What was missing?', ['Tests that wrong singing fails on real songs', 'More tests that good singing passes', 'A faster computer'], 'There was one wrong melody in the tests, and it was far off. Real mistakes are closer.']],
+  t: 'Draw the worst singing at the top that still passes. Then read <code>hits</code> and the last lines of <code>score_attempt_at</code> in <a href="' + GH + 'corvio-core/src/practice/score.rs">score.rs</a>. How would you change the formula so that your trick fails, but an honest singer doesn’t?', c: 'cargo test --offline -p corvio-core score' },
 tempo: { q: [
   ['A beat lasts 50 steps of 10 ms. How many beats a minute?', [120, 0.1], '60 ÷ 0.5 s.'],
   ['True tempo 70, lots of sound between the beats. Which mistake is likely?', ['140: twice as fast', '118', '71'], 'The sounds between the beats make half a beat fit as well. Try it in the model with both helpers off.'],
