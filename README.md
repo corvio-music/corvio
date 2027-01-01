@@ -76,7 +76,7 @@ cargo run --release -p corvio
 
 Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) starts with what you like to do. Plans are in the [roadmap](ROADMAP.md). Found a bug or made a theme? [Tell me](https://github.com/pranavshantagiri/corvio/issues/new/choose).
 
-Questions, ideas, or just want to talk? Use [Discussions](https://github.com/pranavshantagiri/corvio/discussions), or write to me: I'm **sumbass3** on Discord.
+**Want something added? Tell me, whatever it is:** I'm **sumbass3** on Discord, or open an [issue](https://github.com/pranavshantagiri/corvio/issues) or a [discussion](https://github.com/pranavshantagiri/corvio/discussions).
 
 Mixing songs on two decks is a program of its own: [Corvio DJ](https://github.com/pranavshantagiri/corvio-dj). Playing with others in one room: [Corvio Band](https://github.com/pranavshantagiri/corvio-band). Both are early and wait while Corvio is worked on.
 

@@ -4,6 +4,9 @@ What was done, why, and what came of it. Newest first. Tasks are in [PLAN.md](..
 
 ## 1 January 2027
 
+### The readme asks for wishes
+- **Why:** the owner wants people to ask for anything they miss, by Discord too. Only words changed.
+
 ### The Player can be arranged
 - **Why:** the owner asked for much better ways to change the layout, here and in Corvio DJ.
 - **Looked at first:** [VirtualDJ](https://www.virtualdj.com/manuals/virtualdj/settings/interface.html) has ready skins, and another arrangement means writing a skin file; people [asked for a key for it](https://www.virtualdj.com/forums/250810/Wishes_and_new_features/Default_Layout_(Custom)_edit_option.html). [Mixxx](https://manual.mixxx.org/2.5/en/chapters/user_interface) shows and hides fixed parts. openDJ switches between ready layouts. foobar2000 can be arranged freely. Only ideas were taken, no code.
